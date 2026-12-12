@@ -1,4 +1,4 @@
-/** 调用后端示例接口，返回 message 文本；任何失败（HTTP 错误或网络不可达）都抛出异常。 */
+/** 调用示例接口（薄 BFF 同源端点），返回 message 文本；任何失败（HTTP 错误或网络不可达）都抛出异常。 */
 export async function fetchHello() {
   const res = await fetch('/api/hello')
   if (!res.ok) {

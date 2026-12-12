@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { fetchHello } from '../api.js'
+import { fetchHello } from '../lib/api.js'
 
 // demo-api spec：前端消费示例接口（成功取 message；失败可区分）
 describe('fetchHello', () => {
