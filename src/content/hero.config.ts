@@ -4,6 +4,7 @@ import { z } from 'zod'
 import type { StaticImageData } from 'next/image'
 import heroDesktop from '@/assets/hero-desktop.webp'
 import { AI_CTA } from '@/content/ai-scenes'
+import { HOME_ANCHORS } from '@/lib/home-anchors'
 import { ROUTES, type Route } from '@/lib/routes'
 
 export interface HeroContent {
@@ -77,7 +78,7 @@ export const HERO_CONTENT: HeroContent = assertHeroContent({
   },
   secondaryCta: {
     label: '浏览热门景点',
-    anchorId: 'top-spots',
+    anchorId: HOME_ANCHORS.TOP_SPOTS,
   },
   background: {
     desktopSrc: heroDesktop,

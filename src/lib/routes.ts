@@ -9,6 +9,10 @@ export const ROUTES = {
   GUIDES: '/spots',
 } as const
 
+// add-homepage-top-spots design D-12：详情页是"前缀 + 动态 id"，不是可枚举的静态路由，
+// 故不进 Route 联合（否则会稀释联合的穷尽性价值），只提供前缀给 spotDetailHref() 拼。
+export const SPOT_DETAIL_PREFIX = ROUTES.GUIDES
+
 // href 等一切"站内路由"的类型收紧到此联合，禁止裸字符串（规格 §3）。
 export type Route = (typeof ROUTES)[keyof typeof ROUTES]
 
