@@ -21,6 +21,10 @@ export function HeroBackground({ background, fallbackGradient }: HeroBackgroundP
         sizes="(min-width: 1366px) 1366px, 100vw" // mobile-first 档位 375/768/1366
         className="object-cover"
       />
+      {/* 浅色遮罩（D-5）：Hero 文本压在这张图上，对比度不能取决于将来换上的真实素材（可能偏暗）。
+          刻意用统一不透明度——contrast.test.mjs 按"遮罩 alpha 合成最暗参考底"实算 AA，
+          改成方向性渐变就得同步改那条判据的合成方式。 */}
+      <div aria-hidden="true" className="absolute inset-0 bg-hero-scrim" />
     </div>
   )
 }

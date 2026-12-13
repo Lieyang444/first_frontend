@@ -1,6 +1,6 @@
 'use client'
 
-// 首页改版单元：全站顶部导航（sticky 深色毛玻璃 + 滚动加深）。
+// 首页改版单元：全站顶部导航（sticky 浅色毛玻璃 + 滚动后抬升并显出投影）。
 // 三条不可破的约束（都来自既有断言，改这里前先读）：
 //  1. CTA 文案是独立的「Ask AI」，不复用 AI_CTA.label——styling.test.mjs 钉整页
 //     `>Ask TripCopilot<` 恰好一次，Hero 才是该文案的唯一持有者。
@@ -44,34 +44,35 @@ export function SiteHeader() {
     <header
       className={cn(
         'sticky top-0 z-50 w-full backdrop-blur-xl transition-colors duration-300',
-        'after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-linear-to-r after:from-transparent after:via-brand-a/70 after:to-transparent',
-        // 静止态也要够深：首页 Hero 会上顶到 header 之下（-mt-16），但占位页背景是白的，
-        // 半透明度过白底会让白色导航文本掉到 WCAG AA 以下，故静止 /70、滚动 /90。
-        scrolled ? 'bg-slate-950/90 shadow-lg shadow-slate-950/25' : 'bg-slate-950/70',
+        'after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-linear-to-r after:from-transparent after:via-brand-ink-a/30 after:to-transparent',
+        // 浅底深字（D-4）。静止态带 alpha 是有意为之：顶栏压在浅色 Hero 上要与 Hero 表面连成一片，
+        // 压在 404 占位页的白底上也不能让导航文本掉出 AA —— 这条不再靠肉眼守，
+        // 由 contrast.test.mjs 从 --fx-surface-header* 实算（含两种页面底色）。
+        scrolled ? 'bg-surface-header-raised shadow-lg shadow-ink/5' : 'bg-surface-header',
       )}
     >
       {/* 跳转链接：仅键盘聚焦时显形，读屏与纯键盘用户不必先穿过整排导航 */}
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-10 focus:rounded-lg focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:text-slate-900"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-10 focus:rounded-lg focus:bg-ink focus:px-3 focus:py-2 focus:text-sm focus:text-background"
       >
         Skip to main content
       </a>
 
-      <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+      <div className="fx-shell flex h-16 w-full items-center justify-between gap-4">
         <Link
           href="/"
-          className="group flex shrink-0 items-center gap-2.5 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+          className="group flex shrink-0 items-center gap-2.5 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-brand-ink-a/70"
         >
-          <span className="fx-lift grid size-9 place-items-center rounded-xl bg-linear-to-br from-brand-c via-brand-a to-brand-b shadow-lg shadow-brand-a/30">
+          <span className="fx-lift grid size-9 place-items-center rounded-xl bg-linear-to-br from-brand-ink-c via-brand-ink-a to-brand-ink-b shadow-lg shadow-brand-ink-a/25">
             <Compass
               aria-hidden="true"
-              className="size-5 text-white transition-transform duration-500 group-hover:rotate-90"
+              className="size-5 text-on-brand transition-transform duration-500 group-hover:rotate-90"
             />
           </span>
           <span className="flex flex-col leading-tight">
-            <span className="text-sm font-semibold tracking-tight text-white">{BRAND.name}</span>
-            <span className="text-[11px] text-white/55">{BRAND.tagline}</span>
+            <span className="text-sm font-semibold tracking-tight text-ink">{BRAND.name}</span>
+            <span className="text-[11px] text-ink-muted">{BRAND.tagline}</span>
           </span>
         </Link>
 
@@ -80,7 +81,7 @@ export function SiteHeader() {
             <a
               key={item.id}
               href={navHref(item.target)}
-              className="relative rounded-full px-3.5 py-2 text-sm text-white/75 transition-colors hover:bg-white/10 hover:text-white"
+              className="relative rounded-full px-3.5 py-2 text-sm text-ink-muted transition-colors hover:bg-veil hover:text-ink"
             >
               {item.label}
             </a>
@@ -92,7 +93,7 @@ export function SiteHeader() {
             <Button
               asChild
               size="sm"
-              className="fx-sheen hidden border-0 bg-linear-to-r from-brand-a to-brand-b text-white shadow-lg shadow-brand-a/30 hover:opacity-95 sm:inline-flex"
+              className="fx-sheen hidden border-0 bg-linear-to-r from-brand-ink-a to-brand-ink-b text-on-brand shadow-lg shadow-brand-ink-a/25 hover:opacity-95 sm:inline-flex"
             >
               <Link href={HEADER_CTA.href}>
                 <Sparkles aria-hidden="true" data-slot="icon" className="size-4" />
@@ -107,7 +108,7 @@ export function SiteHeader() {
             aria-controls="site-nav-drawer"
             aria-label={open ? 'Close navigation' : 'Open navigation'}
             onClick={() => setOpen((v) => !v)}
-            className="grid size-11 place-items-center rounded-lg text-white/85 outline-none transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white/60 md:hidden"
+            className="grid size-11 place-items-center rounded-lg text-ink outline-none transition-colors hover:bg-veil focus-visible:ring-2 focus-visible:ring-brand-ink-a/70 md:hidden"
           >
             {open ? (
               <X aria-hidden="true" className="size-5" />
@@ -121,7 +122,7 @@ export function SiteHeader() {
       {open ? (
         <div
           id="site-nav-drawer"
-          className="fx-enter border-t border-white/10 bg-slate-950/95 px-4 pb-4 pt-2 md:hidden"
+          className="fx-enter border-t border-hairline bg-surface-header-raised px-4 pb-4 pt-2 md:hidden"
         >
           <nav aria-label="Main navigation (mobile)" className="flex flex-col">
             {items.map((item, i) => (
@@ -130,10 +131,10 @@ export function SiteHeader() {
                 href={navHref(item.target)}
                 onClick={() => setOpen(false)}
                 style={{ '--fx-delay': `${i * 45}ms` } as CSSProperties}
-                className="fx-enter flex min-h-11 items-center justify-between rounded-lg px-3 text-sm text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+                className="fx-enter flex min-h-11 items-center justify-between rounded-lg px-3 text-sm text-ink-muted transition-colors hover:bg-veil hover:text-ink"
               >
                 {item.label}
-                <span aria-hidden="true" className="text-white/35">
+                <span aria-hidden="true" className="text-ink-faint">
                   →
                 </span>
               </a>
@@ -143,7 +144,7 @@ export function SiteHeader() {
             <Button
               asChild
               size="lg"
-              className="fx-sheen mt-3 w-full border-0 bg-linear-to-r from-brand-a to-brand-b text-white hover:opacity-95 sm:hidden"
+              className="fx-sheen mt-3 w-full border-0 bg-linear-to-r from-brand-ink-a to-brand-ink-b text-on-brand hover:opacity-95 sm:hidden"
             >
               <Link href={HEADER_CTA.href} onClick={() => setOpen(false)}>
                 <Sparkles aria-hidden="true" data-slot="icon" className="size-4" />

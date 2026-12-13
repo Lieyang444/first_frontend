@@ -32,7 +32,7 @@ export interface HeroContent {
     /** 描述性文案，禁止空串（装饰性场景应改传渐变而非图片） */
     alt: string
   }
-  /** Tailwind 渐变类名字符串（palette 类名，非硬编码色值，见 design D-4） */
+  /** Tailwind 渐变类名字符串（只允许语义令牌类，色值集中在 globals.css，见 design D-4） */
   fallbackGradient: string
 }
 
@@ -84,5 +84,7 @@ export const HERO_CONTENT: HeroContent = assertHeroContent({
     desktopSrc: heroDesktop,
     alt: 'Soft daylight gradient, a stylized backdrop for planning a trip to China',
   },
-  fallbackGradient: 'from-sky-600 to-indigo-700',
+  // 浅色化（redesign-homepage-overseas-market D-4）：由 palette 类名 from-sky-600 to-indigo-700
+  // 改为语义令牌类，深底渐变不再与"浅底深字"主视觉冲突，且色值只可能在 globals.css 里变。
+  fallbackGradient: 'from-surface-hero to-surface-hero-alt',
 })

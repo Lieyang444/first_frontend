@@ -39,13 +39,13 @@ export function TrustSection() {
   return (
     <section
       aria-labelledby="trust-title"
-      className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16"
+      className="fx-shell fx-section-sm w-full"
     >
       {/* id 挂在 header 上（SectionHeader 原生支持），section 靠 aria-labelledby 取同名 */}
       <SectionHeader id="trust-title" title={TRUST_TITLE} />
       <ul
         aria-label="Traveller quotes"
-        className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"
+        className="fx-gap mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
       >
         {items.map((item) => (
           <TrustCard key={item.id} item={item} />

@@ -38,12 +38,12 @@ export function FeatureNav() {
   const cards = visibleNavCards(FEATURE_NAV_CARDS)
   if (cards.length === 0) return null
   return (
-    <section id={HOME_ANCHORS.FEATURE_NAV} className="mx-auto w-full max-w-6xl px-4 py-12 sm:py-16">
+    <section id={HOME_ANCHORS.FEATURE_NAV} className="fx-shell fx-section w-full">
       {/* D-5：默认无 SectionHeader 标题，纯三卡（Hero/场景卡区已有导语）；
           容器类恒定串为 styling 冒烟锁定目标，gap 类只能后置 */}
       <ul
         aria-label="Feature navigation"
-        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+        className="fx-gap mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
       >
         {cards.map((card, i) => (
           <NavCard key={card.id} card={card} spanClass={gridItemClass(cards.length, i)} />

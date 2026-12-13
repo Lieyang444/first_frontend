@@ -41,14 +41,14 @@ function SceneCard({ scene }: SceneCardProps) {
 export function AiSceneCards() {
   if (!FEATURES.AI_CHAT) return null
   return (
-    <section id={HOME_ANCHORS.AI_SCENES} className="mx-auto w-full max-w-6xl px-4 py-12 sm:py-16">
+    <section id={HOME_ANCHORS.AI_SCENES} className="fx-shell fx-section w-full">
       <SectionHeader
         title="Ask the questions you actually have"
         subtitle="The questions people ask most, already written out — one click sends them as they are"
       />
       <ul
         aria-label="AI assistant quick prompts"
-        className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"
+        className="fx-gap mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
       >
         {AI_SCENES.map((scene) => (
           <SceneCard key={scene.id} scene={scene} />

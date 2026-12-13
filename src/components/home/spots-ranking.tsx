@@ -32,7 +32,7 @@ export async function SpotsRanking() {
   return (
     <section
       id={HOME_ANCHORS.TOP_SPOTS}
-      className="mx-auto w-full max-w-6xl px-4 py-12 sm:py-16"
+      className="fx-shell fx-section w-full"
     >
       <SectionHeader
         title="Top spots this week"

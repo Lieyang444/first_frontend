@@ -142,12 +142,35 @@
  * 命名统一 fx- 前缀，便于和 shadcn 生成物、Chakra 基座区分。
  * ========================================================================= */
 
-/* 品牌色进 @theme 命名空间 → 同时可用 from-brand-a / text-brand-c 等 utility */
+/* 品牌色进 @theme 命名空间 → 同时可用 from-brand-a / text-brand-c 等 utility。
+ * redesign-homepage-overseas-market D-4：主色降饱和（chroma 0.19~0.22 → 0.08~0.15），
+ * 并分两级——同一支颜色无法同时满足"深底上够亮"与"浅底上承白字"：
+ *   brand-*      装饰级：光晕、描边、页脚深底上的图形。不得用作正文色（对浅底仅 2.9:1）
+ *   brand-ink-*  文字/CTA 级：L ≤ 0.52，白字压在其上 ≥ 4.5:1，由 contrast.test.mjs 实算钉住
+ * 下面的 --color-surface-* / --color-ink-* 把 :root 里的 --fx-* 原始令牌接进 utility 命名空间，
+ * 组件层因此仍只写类名、不出现任何颜色字面量（D-4 纪律不变）。 */
 @theme inline {
-    --color-brand-a: oklch(0.72 0.19 250);
-    --color-brand-b: oklch(0.66 0.22 296);
-    --color-brand-c: oklch(0.81 0.14 195);
-    --color-brand-glow: oklch(0.75 0.20 322);
+    --color-brand-a: oklch(0.68 0.13 250);
+    --color-brand-b: oklch(0.63 0.15 296);
+    --color-brand-c: oklch(0.78 0.09 195);
+    --color-brand-glow: oklch(0.72 0.12 322);
+    --color-brand-ink-a: oklch(0.50 0.12 250);
+    --color-brand-ink-b: oklch(0.47 0.14 296);
+    --color-brand-ink-c: oklch(0.52 0.08 200);
+    --color-brand-ink-glow: oklch(0.50 0.11 322);
+    --color-surface-hero: var(--fx-surface-hero);
+    --color-surface-hero-alt: var(--fx-surface-hero-alt);
+    --color-surface-header: var(--fx-surface-header);
+    --color-surface-header-raised: var(--fx-surface-header-raised);
+    --color-hero-scrim: var(--fx-hero-scrim);
+    --color-veil: var(--fx-surface-veil);
+    --color-veil-strong: var(--fx-surface-veil-strong);
+    --color-ink: var(--fx-ink);
+    --color-ink-muted: var(--fx-ink-muted);
+    --color-ink-faint: var(--fx-ink-faint);
+    --color-ink-brand: var(--fx-ink-brand);
+    --color-on-brand: var(--fx-on-brand);
+    --color-hairline: var(--fx-hairline);
 }
 
 :root {
@@ -164,27 +187,67 @@
         var(--color-brand-a) 38%,
         var(--color-brand-glow)
     );
+    /* 文字/CTA 专用渐变：三段端点全部达 AA，供 .fx-text-brand 与 CTA/序号胶囊取用 */
+    --fx-brand-gradient-ink: linear-gradient(
+        118deg,
+        var(--color-brand-ink-c),
+        var(--color-brand-ink-a) 46%,
+        var(--color-brand-ink-b)
+    );
     --fx-grid-line: color-mix(in oklab, var(--color-brand-a) 26%, transparent);
+
+    /* --- 浅色主视觉的表面与文本对（D-4/D-5）---------------------------------
+     * 顶栏静止态带 alpha：压在白底占位页上仍达 AA，故 contrast.test.mjs 必须先按
+     * alpha 合成再算对比度，不能直接拿半透明值当实色。
+     * --fx-hero-scrim 是图片之上的浅色遮罩：Hero 背景图将来换成真实素材（可能偏暗）
+     * 时，文本对比度不能依赖美术，故由遮罩兜住 88%。 */
+    --fx-surface-hero: oklch(0.972 0.01 250);
+    --fx-surface-hero-alt: oklch(0.93 0.022 240);
+    --fx-surface-header: oklch(0.978 0.008 250 / 0.88);
+    --fx-surface-header-raised: oklch(0.99 0.005 250 / 0.96);
+    --fx-hero-scrim: oklch(0.985 0.008 250 / 0.88);
+    --fx-surface-veil: oklch(0.26 0.02 258 / 0.06);
+    --fx-surface-veil-strong: oklch(0.26 0.02 258 / 0.1);
+    --fx-ink: oklch(0.26 0.02 258);
+    --fx-ink-muted: oklch(0.46 0.03 258);
+    --fx-ink-faint: oklch(0.58 0.02 258);
+    --fx-ink-brand: oklch(0.42 0.1 258);
+    --fx-hairline: oklch(0.88 0.012 250);
+    /* 品牌渐变填充上的文字/图形色。不用 text-white 字面量：浅色化后品牌底会变，
+     * 承载色得跟着令牌走（contrast.test.mjs 用它实算 CTA 端点对比度）。 */
+    --fx-on-brand: oklch(0.99 0.005 250);
+
+    /* --- 留白刻度（D-4「加大间距刻度」）------------------------------------
+     * 用 clamp 而不是断点类：区块节奏随视口连续放大，桌面拿到海外站常见的宽松留白，
+     * 390px 仍收在 3.5rem，不会把首屏挤成一团。组件写 fx-shell / fx-section 取用。 */
+    --fx-shell-max: 72rem;
+    --fx-shell-x: clamp(1rem, 4vw, 2.5rem);
+    --fx-section-y: clamp(3.5rem, 8vw, 8.5rem);
+    --fx-section-y-sm: clamp(2.75rem, 5vw, 5.5rem);
+    --fx-grid-gap: clamp(1rem, 1.6vw, 1.5rem);
+    --fx-measure: 65ch;
 }
 
+/* 动效幅度收敛（D-4）：位移与缩放都砍到原来的三分之一到一半。
+ * 深色极光靠大幅度位移营造"科技氛围"，浅色底上同样的幅度会显脏、也容易引人晕动。 */
 @keyframes fx-aurora {
-    0%   { transform: translate3d(-6%, -4%, 0) scale(1); }
-    50%  { transform: translate3d(7%, 5%, 0) scale(1.18); }
-    100% { transform: translate3d(-3%, 7%, 0) scale(1.06); }
+    0%   { transform: translate3d(-2%, -2%, 0) scale(1); }
+    50%  { transform: translate3d(3%, 2%, 0) scale(1.06); }
+    100% { transform: translate3d(-1%, 3%, 0) scale(1.03); }
 }
 
 @keyframes fx-float {
     0%, 100% { transform: translateY(0); }
-    50%      { transform: translateY(-10px); }
+    50%      { transform: translateY(-6px); }
 }
 
 @keyframes fx-fade-up {
-    from { opacity: 0; transform: translateY(18px); }
+    from { opacity: 0; transform: translateY(10px); }
     to   { opacity: 1; transform: none; }
 }
 
 @keyframes fx-grid-pan {
-    to { background-position: 96px 96px; }
+    to { background-position: 48px 48px; }
 }
 
 @keyframes fx-marquee {
@@ -192,8 +255,23 @@
 }
 
 @keyframes fx-sheen {
-    to { transform: translateX(260%) skewX(-18deg); }
+    to { transform: translateX(150%) skewX(-18deg); }
 }
+
+/* 区块容器节奏（3.1「加大间距刻度」/ 3.3「逐区块留白」）：
+ * 原来的 px-4 py-12 sm:py-16 是逐块手写的，改一处要改六处且不同块会漂移；
+ * 收敛成两个类后，留白刻度只由 --fx-shell-* / --fx-section-y 决定。
+ * 用在组件上时 MUST 同时删掉原来的 px / py 工具类——本文件不在 @layer 内，会压过工具类，
+ * 留着旧类只会造成"看着像没生效"的排查陷阱。 */
+.fx-shell {
+    margin-inline: auto;
+    width: 100%;
+    max-width: var(--fx-shell-max);
+    padding-inline: var(--fx-shell-x);
+}
+.fx-section { padding-block: var(--fx-section-y); }
+.fx-section-sm { padding-block: var(--fx-section-y-sm); }
+.fx-gap { gap: var(--fx-grid-gap); }
 
 /* 光晕球：只作装饰，pointer-events 关掉以免吃掉卡片 hover */
 .fx-orb {
@@ -220,17 +298,18 @@
     animation: fx-grid-pan 32s linear infinite;
 }
 
-/* 渐变文字：背景裁剪，不支持 clip 的浏览器仍是实色字（color 兜底在前） */
+/* 渐变文字：背景裁剪，不支持 clip 的浏览器仍是实色字（color 兜底在前）。
+ * 浅色主视觉下标题只能是深字，故两支渐变都取自 ink 级令牌——原来的 #fff 字面量一并收掉。 */
 .fx-text-brand {
-    color: var(--color-brand-a);
-    background-image: var(--fx-brand-gradient);
+    color: var(--color-brand-ink-a);
+    background-image: var(--fx-brand-gradient-ink);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
 }
 .fx-text-hero {
-    color: #fff;
-    background-image: linear-gradient(170deg, #fff 30%, color-mix(in oklab, white 62%, var(--color-brand-c)) 78%);
+    color: var(--fx-ink);
+    background-image: linear-gradient(165deg, var(--fx-ink) 20%, var(--fx-ink-brand) 92%);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -302,7 +381,7 @@
 @media (scripting: enabled) {
     .fx-reveal[data-fx-state="idle"] {
         opacity: 0;
-        transform: translateY(20px);
+        transform: translateY(12px);
     }
 }
 .fx-reveal[data-fx-state="shown"] {

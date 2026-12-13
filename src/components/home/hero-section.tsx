@@ -21,31 +21,32 @@ export function HeroSection({ content }: { content: HeroContent }) {
     <section className="relative isolate -mt-16 flex min-h-[85svh] items-center overflow-hidden pt-16">
       <HeroBackground background={background} fallbackGradient={fallbackGradient} />
 
-      {/* 装饰层：网格纹理 + 三颗不同周期的极光光晕 + 底部渐隐（衔接下方浅色区块）。
+      {/* 装饰层：网格纹理 + 三颗不同周期的光晕 + 底部渐隐（衔接下方浅色区块）。
+          浅色底上同样的光晕会更抢眼，故不透明度比深色版收一半——氛围留着，噪声去掉。
           pointer-events-none 保证不吃卡片与 CTA 的 hover。 */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-        <div className="fx-grid absolute inset-0 opacity-20" />
-        <div className="fx-orb fx-orb-aurora -left-24 top-6 h-72 w-72 bg-brand-c/40" />
+        <div className="fx-grid absolute inset-0 opacity-30" />
+        <div className="fx-orb fx-orb-aurora -left-24 top-6 h-72 w-72 bg-brand-c/25" />
         <div
-          className="fx-orb fx-orb-aurora -right-20 top-1/3 h-80 w-80 bg-brand-glow/30"
+          className="fx-orb fx-orb-aurora -right-20 top-1/3 h-80 w-80 bg-brand-glow/18"
           style={{ '--fx-aurora-duration': '24s' } as CSSProperties}
         />
         <div
-          className="fx-orb fx-orb-aurora -bottom-16 left-1/3 h-72 w-96 bg-brand-b/35"
+          className="fx-orb fx-orb-aurora -bottom-16 left-1/3 h-72 w-96 bg-brand-b/20"
           style={{ '--fx-aurora-duration': '28s' } as CSSProperties}
         />
         <div className="absolute inset-x-0 bottom-0 h-28 bg-linear-to-b from-transparent to-background" />
       </div>
 
-      <div className="relative mx-auto w-full max-w-6xl px-6 py-20 md:px-10 md:py-28">
+      <div className="fx-shell py-24 md:py-36">
         <div className="flex max-w-3xl flex-col items-start gap-6">
           <p
-            className="fx-enter inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-medium tracking-wide text-white/90 backdrop-blur-sm"
+            className="fx-enter inline-flex items-center gap-2 rounded-full border border-hairline bg-veil px-3 py-1.5 text-xs font-medium tracking-wide text-ink-muted backdrop-blur-sm"
             style={delay(0)}
           >
             <span className="relative flex size-2" aria-hidden="true">
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-brand-c opacity-70" />
-              <span className="relative inline-flex size-2 rounded-full bg-brand-c" />
+              <span className="absolute inline-flex size-full animate-ping rounded-full bg-brand-ink-c opacity-70" />
+              <span className="relative inline-flex size-2 rounded-full bg-brand-ink-c" />
             </span>
             Live AI answers · ask before you fly, ask once you land
           </p>
@@ -60,7 +61,7 @@ export function HeroSection({ content }: { content: HeroContent }) {
             {title}
           </h1>
 
-          <p className="fx-enter line-clamp-4 text-base text-white/85 md:line-clamp-3 md:text-xl" style={delay(180)}>
+          <p className="fx-enter line-clamp-4 text-base text-ink-muted md:line-clamp-3 md:text-xl" style={delay(180)}>
             {subtitle}
           </p>
 
@@ -78,7 +79,7 @@ export function HeroSection({ content }: { content: HeroContent }) {
                 <span className="fx-text-hero text-2xl font-semibold tracking-tight md:text-3xl">
                   {stat.value}
                 </span>
-                <span className="text-xs text-white/60">{stat.label}</span>
+                <span className="text-xs text-ink-muted">{stat.label}</span>
               </li>
             ))}
           </ul>
@@ -88,10 +89,10 @@ export function HeroSection({ content }: { content: HeroContent }) {
       {/* 滚动提示：纯装饰（见文件头纪律 ② —— 不能做成锚点链接） */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1.5 text-white/45 lg:flex"
+        className="pointer-events-none absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1.5 text-ink-faint lg:flex"
       >
         <span className="text-[11px] tracking-[0.2em]">SCROLL</span>
-        <span className="fx-float block h-8 w-px bg-linear-to-b from-white/70 to-transparent" />
+        <span className="fx-float block h-8 w-px bg-linear-to-b from-ink-faint to-transparent" />
       </div>
     </section>
   )

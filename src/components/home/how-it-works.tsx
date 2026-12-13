@@ -13,7 +13,7 @@ function StepCard({ step, index }: { step: HowItWorksStep; index: number }) {
       {/* 序号是装饰：顺序的可访问语义由 <ol> 本身提供，避免读屏重复播报 */}
       <span
         aria-hidden="true"
-        className="grid size-8 place-items-center rounded-xl bg-linear-to-br from-brand-c via-brand-a to-brand-b text-sm font-semibold text-white shadow-lg shadow-brand-a/25"
+        className="grid size-8 place-items-center rounded-xl bg-linear-to-br from-brand-ink-c via-brand-ink-a to-brand-ink-b text-sm font-semibold text-on-brand shadow-lg shadow-brand-ink-a/25"
       >
         {index + 1}
       </span>
@@ -30,11 +30,11 @@ export function HowItWorks() {
     // overflow-hidden 同亮点区块：fx-orb 关键帧会平移光晕，不裁掉会在移动端撑出横向滚动。
     <section
       id={HOME_ANCHORS.HOW_IT_WORKS}
-      className="relative isolate mx-auto w-full max-w-6xl overflow-hidden px-4 py-12 sm:px-6 sm:py-16"
+      className="fx-shell fx-section relative isolate w-full overflow-hidden"
     >
       <div aria-hidden="true" className="fx-orb fx-orb-aurora -bottom-12 left-0 h-56 w-72 bg-brand-b/12" />
       <SectionHeader title={HOW_IT_WORKS.title} subtitle={HOW_IT_WORKS.subtitle} />
-      <ol className="relative mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <ol className="fx-gap relative mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         {HOW_IT_WORKS.steps.map((step, i) => (
           <StepCard key={step.id} step={step} index={i} />
         ))}

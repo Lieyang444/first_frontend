@@ -48,28 +48,28 @@ export const HIGHLIGHTS: Highlight[] = highlightSchema.array().parse([
     title: 'Answers, not link dumps',
     desc: 'Turns “what documents do I need?” into steps you can follow, not ten forum threads to assemble yourself.',
     icon: Zap,
-    accent: 'from-brand-c to-brand-a',
+    accent: 'from-brand-ink-c to-brand-ink-a',
   },
   {
     id: 'bilingual',
     title: 'Think in your own language',
     desc: 'Ask in English, get the answer in English. Menus, tickets and signs go in exactly as they are.',
     icon: Languages,
-    accent: 'from-brand-a to-brand-b',
+    accent: 'from-brand-ink-a to-brand-ink-b',
   },
   {
     id: 'ranked',
     title: 'Ranking from real views',
     desc: 'The Top 10 is ordered by views over the last 7 days; editorial slots are inserted and labelled.',
     icon: Flame,
-    accent: 'from-brand-glow to-brand-b',
+    accent: 'from-brand-ink-glow to-brand-ink-b',
   },
   {
     id: 'companion',
     title: 'Before you fly, after you land',
     desc: 'Plan the trip first, then keep asking about taxis and menus once you arrive — one running thread.',
     icon: RouteIcon,
-    accent: 'from-brand-a to-brand-c',
+    accent: 'from-brand-ink-a to-brand-ink-c',
   },
 ])
 

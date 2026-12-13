@@ -13,14 +13,20 @@ export function HeroActions({ primaryCta, secondaryCta }: HeroActionsProps) {
     <div className="flex w-full max-w-md flex-col items-stretch gap-4 sm:max-w-none sm:flex-row sm:items-center">
       {/* ai-entry 规格 §3 异常路径 4：与 AiSceneCards 消费同一 flag，同开同关 */}
       {FEATURES.AI_CHAT ? (
-        <Button asChild size="lg" className="w-full min-h-11 text-base sm:w-auto">
+        <Button
+          asChild
+          size="lg"
+          // 主 CTA 走 brand-ink 渐变（三段端点承 --fx-on-brand 文本 ≥4.5:1，contrast.test 实算），
+          // 与顶栏 CTA 同一支视觉语言；shadcn 默认 bg-primary 也能读，但会显得与品牌脱节。
+          className="fx-sheen w-full min-h-11 border-0 bg-linear-to-r from-brand-ink-a to-brand-ink-b text-base text-on-brand shadow-lg shadow-brand-ink-a/25 hover:opacity-95 sm:w-auto"
+        >
           <Link href={primaryCta.href}>{primaryCta.label}</Link>
         </Button>
       ) : null}
       {secondaryCta ? (
         <a
           href={`#${secondaryCta.anchorId}`}
-          className="inline-flex min-h-11 items-center justify-center px-2 text-base font-medium text-white/90 underline-offset-4 hover:underline"
+          className="inline-flex min-h-11 items-center justify-center px-2 text-base font-medium text-ink-muted underline-offset-4 outline-none hover:text-ink hover:underline focus-visible:ring-2 focus-visible:ring-brand-ink-a/70"
         >
           {secondaryCta.label}
         </a>

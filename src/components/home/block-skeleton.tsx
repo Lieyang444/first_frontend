@@ -14,7 +14,7 @@ export function HomeBlockSkeleton({ blockId, height = 280 }: HomeBlockSkeletonPr
     <section
       id={blockId}
       aria-busy="true"
-      className="mx-auto w-full max-w-6xl px-4 py-12 sm:py-16"
+      className="fx-shell fx-section w-full"
     >
       <div
         data-skeleton
