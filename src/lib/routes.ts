@@ -7,6 +7,11 @@ export const ROUTES = {
   // （同 /assistant 先例：改名防护 = 引用处类型收窄编译失败 + CI 死链检查）。
   COMMUNITY: '/community',
   GUIDES: '/spots',
+  // redesign-homepage-overseas-market design D-7：页脚法务链接与承载页同批交付——
+  // 只加链接会新增三条死链，故本单元同时建 /privacy /terms /contact 静态直出承载页。
+  PRIVACY: '/privacy',
+  TERMS: '/terms',
+  CONTACT: '/contact',
 } as const
 
 // add-homepage-top-spots design D-12：详情页是"前缀 + 动态 id"，不是可枚举的静态路由，

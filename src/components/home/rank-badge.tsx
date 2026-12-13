@@ -8,7 +8,7 @@ export function RankBadge({ rank }: RankBadgeProps) {
   return (
     <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
       <span aria-hidden="true">{rank}</span>
-      <span className="sr-only">{`第 ${rank} 名`}</span>
+      <span className="sr-only">{`Rank ${rank}`}</span>
     </span>
   )
 }

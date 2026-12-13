@@ -9,6 +9,9 @@ export const HOME_ANCHORS = {
   AI_SCENES: 'ai-scenes',
   FEATURE_NAV: 'feature-nav',
   HIGHLIGHTS: 'highlights',
+  // redesign-homepage-overseas-market（homepage-trust ADDED）：使用流程分区，
+  // 位置在亮点之后、不移动任何既有 id（delta 需求 1）。
+  HOW_IT_WORKS: 'how-it-works',
 } as const
 
 export type HomeAnchor = (typeof HOME_ANCHORS)[keyof typeof HOME_ANCHORS]

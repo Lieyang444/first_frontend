@@ -12,6 +12,8 @@ import { HeroSection } from '@/components/home/hero-section'
 import { AiSceneCards } from '@/components/home/ai-scene-cards'
 import { FeatureNav } from '@/components/home/feature-nav'
 import { HighlightGrid } from '@/components/home/highlight-grid'
+import { HowItWorks } from '@/components/home/how-it-works'
+import { TrustSection } from '@/components/home/trust-section'
 import { SpotsRanking } from '@/components/home/spots-ranking'
 import { HomeBlockSkeleton } from '@/components/home/block-skeleton'
 import { Reveal } from '@/components/ui/reveal'
@@ -29,12 +31,20 @@ export default function HomePage() {
       <Reveal>
         <HighlightGrid />
       </Reveal>
+      {/* redesign-homepage-overseas-market：流程区插在亮点之后（delta 需求 1 钉位），
+          既有区块的 id 与相对次序不变；它零取数，故不套 Suspense，只走 Reveal 渐显。 */}
+      <Reveal delay={40}>
+        <HowItWorks />
+      </Reveal>
       <Reveal delay={80}>
         <AiSceneCards />
       </Reveal>
       <Reveal delay={120}>
         <FeatureNav />
       </Reveal>
+      {/* 社会证明放最末（转化位之后）。MUST NOT 套 <Reveal>：Reveal 恒产出一个 div，
+          素材为空时会留下空容器，直接违反 delta Scenario「不留空容器或占位骨架」。 */}
+      <TrustSection />
     </>
   )
 }

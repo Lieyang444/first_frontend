@@ -1,7 +1,8 @@
 // homepage-ai-entry 规格 §4：AI 场景卡与 CTA 契约的唯一拥有者。全部构建期常量，
 // zod parse 于模块加载执行——非法配置在构建/CI 即失败，无降级渲染路径。
-// 改文案/图标 = 一次代码提交（本文件单点）。A4 债务：6 场景清单与中文文案为暂定稿，
-// 1.3 定稿后仅替换 AI_SCENES/AI_CTA 字面量（快照只锁 AI_CTA.label）。
+// 改文案/图标 = 一次代码提交（本文件单点）。redesign-homepage-overseas-market 起，
+// 场景名与预置问题为该单元 design D-1b/D-1d 的英文定稿（全站英文，中文文案退役）；
+// 快照只锁 AI_CTA.label，其余文案改动不触发快照失败。
 import { z } from 'zod'
 import { Stamp, Map, Train, CreditCard, Languages, PhoneCall } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
@@ -10,7 +11,7 @@ import { AI_QUERY_PARAM, ROUTES, type Route } from '@/lib/routes'
 export interface AiScene {
   /** 封闭联合：新增场景须同步扩展本联合并更新规格 §4（防配置漂移） */
   id: 'visa' | 'itinerary' | 'transport' | 'payment' | 'language' | 'emergency'
-  /** 场景名，2–8 字符，渲染单行 */
+  /** 场景名，2–16 字符，渲染单行（D-1c：英文场景名比中文长，Emergency 会顶破旧的 8 字上限） */
   label: string
   /** lucide 图标组件，装饰性（渲染处 aria-hidden） */
   icon: LucideIcon
@@ -19,7 +20,7 @@ export interface AiScene {
 }
 
 export interface AiCta {
-  /** 恒为 "Stuck in China? Ask now"（vitest 快照锁定；hero.config import 同源） */
+  /** 恒为品牌英文定稿 "Ask TripCopilot"（vitest 快照锁定；hero.config import 同源） */
   label: string
   href: Route
   /** 首问示例，≤200 字符；Hero 是否携带见 design D-1（当前不携带） */
@@ -36,7 +37,7 @@ const URL_MAX_BYTES = 2048
 
 const sceneSchema = z.object({
   id: z.enum(['visa', 'itinerary', 'transport', 'payment', 'language', 'emergency']),
-  label: z.string().min(2).max(8),
+  label: z.string().min(2).max(16),
   // lucide 图标为 forwardRef 对象/函数组件；运行时只保证"非空组件引用"，
   // 类型收紧由 AiScene.icon: LucideIcon 在编译期完成（同 hero.config 的 z.unknown 先例）
   icon: z.custom<LucideIcon>((v) => v != null),
@@ -80,48 +81,49 @@ export function assertAiCta(raw: unknown): AiCta {
   return ctaSchema.parse(raw) as AiCta
 }
 
-// 图标取 lucide 可用集（Passport/Itinerary 在 1.x 不存在，explore 实测）
+// 图标取 lucide 可用集（Passport/Itinerary 在 1.x 不存在，explore 实测）。
+// 文案为 redesign-homepage-overseas-market design D-1b/D-1d 英文定稿（场景名逐字取 D-1d 表）。
 export const AI_SCENES: readonly AiScene[] = assertAiScenes([
   {
     id: 'visa',
-    label: '签证材料',
+    label: 'Visa',
     icon: Stamp,
-    presetQuestion: '第一次申请中国旅游签证，需要准备哪些材料？',
+    presetQuestion: 'What documents do I need for my first tourist visa?',
   },
   {
     id: 'itinerary',
-    label: '行程规划',
+    label: 'Itinerary',
     icon: Map,
-    presetQuestion: '7 天时间怎么规划北京和西安的行程?',
+    presetQuestion: 'How should I split 7 days between Beijing and Xi’an?',
   },
   {
     id: 'transport',
-    label: '交通出行',
+    label: 'Transport',
     icon: Train,
-    presetQuestion: '外国护照怎么在网上购买中国高铁票？',
+    presetQuestion: 'Can I book high-speed rail tickets online with a foreign passport?',
   },
   {
     id: 'payment',
-    label: '支付',
+    label: 'Payment',
     icon: CreditCard,
-    presetQuestion: '外国银行卡在中国哪些地方能刷, 哪些只能扫码?',
+    presetQuestion: 'Which cards actually work in China, and where do I need a QR wallet?',
   },
   {
     id: 'language',
-    label: '语言',
+    label: 'Language',
     icon: Languages,
-    presetQuestion: '点菜时怎么向服务员说明我不吃辣？',
+    presetQuestion: 'How do I tell the waiter I don’t eat spicy food?',
   },
   {
     id: 'emergency',
-    label: '紧急求助',
+    label: 'Emergency',
     icon: PhoneCall,
-    presetQuestion: '遇到紧急情况应该拨打哪些电话, 怎么报警?',
+    presetQuestion: 'Which numbers do I call in an emergency, and how do I reach an English line?',
   },
 ])
 
 export const AI_CTA: AiCta = assertAiCta({
-  label: 'Stuck in China? Ask now',
+  label: 'Ask TripCopilot',
   href: ROUTES.AI_CHAT,
-  presetQuestion: '我第一次来中国旅行，应该先搞定签证、支付还是交通？',
+  presetQuestion: 'It is my first trip to China — should I sort out visa, payment or transport first?',
 })

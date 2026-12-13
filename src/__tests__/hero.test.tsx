@@ -33,8 +33,18 @@ const render = (content: Parameters<typeof HeroSection>[0]['content']) =>
 const parse = (html: string) => new DOMParser().parseFromString(html, 'text/html')
 
 describe('Hero 首屏静态直出', () => {
-  it('主 CTA 文案精确等于品牌定稿（快照锁定，与 ai-entry 的 AI_CTA 快照互锁）', () => {
-    expect(HERO_CONTENT.primaryCta.label).toMatchInlineSnapshot(`"Stuck in China? Ask now"`)
+  it('主 CTA 文案精确等于品牌英文定稿（快照锁定，与 ai-entry 的 AI_CTA 快照互锁）', () => {
+    expect(HERO_CONTENT.primaryCta.label).toMatchInlineSnapshot(`"Ask TripCopilot"`)
+  })
+
+  // redesign-homepage-overseas-market D-3 末行：Hero 是首屏门面，中文回潮在此最刺眼，
+  // 故 DOM 层单独锁一次（产物层同判据见 styling.test.mjs）。
+  it('Hero 可见文本零 CJK（海外市场单一定位，中文文案退役）', () => {
+    const visible = render(HERO_CONTENT)
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/&[a-z]+;/gi, ' ')
+    expect(visible.trim()).not.toBe('') // 前置条件：剥完标签仍有可见文本
+    expect(visible).not.toMatch(/[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/)
   })
 
   it('RSC 直出含标题/副标题/主 CTA，且 h1 有且仅有一个', () => {
@@ -131,14 +141,14 @@ describe('ai-entry 契约互锁（AI_CTA 单一来源）', () => {
     expect(AI_CTA.href).toBe(ROUTES.AI_CHAT) // 不带 ?q=（D-1：presetQuestion 由场景卡/AI 域消费）
   })
 
-  it('合页（Hero + AiSceneCards + FeatureNav）同屏 "Stuck in China? Ask now" 有且仅有一个', () => {
+  it('合页（Hero + AiSceneCards + FeatureNav）同屏英文定稿 CTA 有且仅有一个', () => {
     const html =
       render(HERO_CONTENT) +
       renderToStaticMarkup(<AiSceneCards />) +
       renderToStaticMarkup(<FeatureNav />)
-    expect(html.match(/Stuck in China\? Ask now/g)).toHaveLength(1)
+    expect(html.match(/Ask TripCopilot/g)).toHaveLength(1)
     // 场景卡/功能导航卡都不复制该文案作卡面（语义独立；nav AI 卡仅链接不复读 CTA）
-    expect(renderToStaticMarkup(<AiSceneCards />)).not.toContain('Stuck in China? Ask now')
-    expect(renderToStaticMarkup(<FeatureNav />)).not.toContain('Stuck in China? Ask now')
+    expect(renderToStaticMarkup(<AiSceneCards />)).not.toContain('Ask TripCopilot')
+    expect(renderToStaticMarkup(<FeatureNav />)).not.toContain('Ask TripCopilot')
   })
 })

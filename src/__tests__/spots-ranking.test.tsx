@@ -62,7 +62,7 @@ describe('填充态结构（规格 §1/§4）', () => {
     const doc = parse(await render())
     const ol = doc.querySelector(`#${BLOCK_ID} ol`)
     expect(ol).toBeTruthy()
-    expect(ol?.getAttribute('aria-label')).toBe('热门景点 Top 10')
+    expect(ol?.getAttribute('aria-label')).toBe('Top 10 spots this week')
     expect(ol?.querySelectorAll(':scope > li')).toHaveLength(10)
   })
 
@@ -71,7 +71,7 @@ describe('填充态结构（规格 §1/§4）', () => {
     const doc = parse(await render())
     const lis = [...doc.querySelectorAll(`#${BLOCK_ID} ol > li`)]
     const marked = lis
-      .map((li, i) => (/推荐/.test(li.textContent ?? '') ? i + 1 : 0))
+      .map((li, i) => (/Editor's pick/.test(li.textContent ?? '') ? i + 1 : 0))
       .filter(Boolean)
     expect(marked).toEqual([3, 7])
   })
@@ -101,8 +101,8 @@ describe('填充态结构（规格 §1/§4）', () => {
     const html = await render()
     const doc = parse(html)
     const first = doc.querySelector(`#${BLOCK_ID} ol > li`)
-    expect(first?.textContent).toContain('第 1 名')
-    expect(first?.textContent).toContain('1.9万') // views_7d=19900 → 向下取整
+    expect(first?.textContent).toContain('Rank 1')
+    expect(first?.textContent).toContain('19.9K') // views_7d=19900 → 向下取整
   })
 })
 
@@ -156,7 +156,7 @@ describe('规范化（脏数据防御）', () => {
     const doc = parse(await render())
     const lis = [...doc.querySelectorAll(`#${BLOCK_ID} ol > li`)]
     expect(lis).toHaveLength(2)
-    expect(lis.map((li) => li.textContent?.match(/第 (\d) 名/)?.[1])).toEqual(['1', '2'])
+    expect(lis.map((li) => li.textContent?.match(/Rank (\d)/)?.[1])).toEqual(['1', '2'])
     expect(doc.body.textContent).not.toContain('重复实体')
     expect(warn.mock.calls.flat().join(' ')).toContain('[top-spots] dropped')
     warn.mockRestore()

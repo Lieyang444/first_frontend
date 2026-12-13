@@ -56,9 +56,10 @@ export function SiteFooter() {
               </span>
             </Link>
             <p className="text-sm leading-relaxed text-white/60">
-              行前把攻略问题问明白，落地把现场问题问清楚。用你想的语言，直接要答案。
+              Get the plan sorted before you fly, and the answer in the moment once you land. Ask in
+              your own language.
             </p>
-            <ul aria-label="外部链接" className="flex items-center gap-2">
+            <ul aria-label="External links" className="flex items-center gap-2">
               {FOOTER_SOCIAL.map((item) => {
                 const Icon = SOCIAL_ICONS[item.icon]
                 return (
@@ -71,7 +72,7 @@ export function SiteFooter() {
                     >
                       {/* 图形自带 aria-hidden（链接的可访问名由下面的 sr-only 提供） */}
                       <Icon className="size-5" />
-                      <span className="sr-only">{item.label}（新标签打开）</span>
+                      <span className="sr-only">{item.label} (opens in a new tab)</span>
                     </a>
                   </li>
                 )
@@ -103,9 +104,9 @@ export function SiteFooter() {
 
         <div className="mt-12 flex flex-col gap-2 border-t border-white/10 pt-6 text-xs text-white/45 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
           <p>
-            © {year} {BRAND.name}. 保留所有权利。
+            © {year} {BRAND.name}. All rights reserved.
           </p>
-          <p>演示项目 · 榜单数据来自本地开发种子，非真实查询量。</p>
+          <p>Demo project · the ranking comes from a local development seed, not real traffic.</p>
         </div>
       </div>
     </footer>

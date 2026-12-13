@@ -13,12 +13,12 @@ describe('AiSceneCards 区块结构（规格 §2）', () => {
   it('容器 id="ai-scenes"，区块标题为规格原文 h2', () => {
     expect(doc.getElementById('ai-scenes')).toBeTruthy()
     const h2 = doc.querySelector('#ai-scenes h2')
-    expect(h2?.textContent).toBe('卡在中国问题？直接问')
+    expect(h2?.textContent).toBe('Ask the questions you actually have')
   })
 
-  it('列表为 ul[aria-label="AI 助手快捷场景"] 且 6 个 li', () => {
+  it('列表为 ul[aria-label="AI assistant quick prompts"] 且 6 个 li', () => {
     const ul = doc.querySelector('#ai-scenes ul')
-    expect(ul?.getAttribute('aria-label')).toBe('AI 助手快捷场景')
+    expect(ul?.getAttribute('aria-label')).toBe('AI assistant quick prompts')
     expect(ul?.querySelectorAll(':scope > li')).toHaveLength(6)
   })
 

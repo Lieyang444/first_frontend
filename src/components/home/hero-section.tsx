@@ -47,7 +47,7 @@ export function HeroSection({ content }: { content: HeroContent }) {
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-brand-c opacity-70" />
               <span className="relative inline-flex size-2 rounded-full bg-brand-c" />
             </span>
-            AI 实时问答 · 行前也能问，落地也能问
+            Live AI answers · ask before you fly, ask once you land
           </p>
 
           {/* clamp 保留（homepage-hero 规格 §30 的兜底要求），但行数按 hero.config 的 zod 上限定：
@@ -69,7 +69,7 @@ export function HeroSection({ content }: { content: HeroContent }) {
           </div>
 
           <ul
-            aria-label="产品事实"
+            aria-label="Product facts"
             className="fx-enter mt-2 flex flex-wrap items-center gap-x-8 gap-y-4"
             style={delay(360)}
           >

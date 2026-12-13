@@ -9,9 +9,9 @@ import { AI_SCENES } from '@/content/ai-scenes'
 
 export interface Highlight {
   id: 'instant' | 'bilingual' | 'ranked' | 'companion'
-  /** ≤14 字符 */
+  /** ≤32 字符（D-1c：英文卡题比中文长，旧的 14 字上限拦下 "Why ask it directly"） */
   title: string
-  /** ≤64 字符 */
+  /** ≤128 字符 */
   desc: string
   /** 装饰性 lucide 图标（渲染处 aria-hidden） */
   icon: LucideIcon
@@ -22,14 +22,14 @@ export interface Highlight {
 export interface HeroStat {
   id: 'spots' | 'window' | 'scenes'
   value: string
-  /** ≤12 字符 */
+  /** ≤16 字符（D-1c：定稿 "Rolling window" 14 字会顶破旧的 12 字上限） */
   label: string
 }
 
 const highlightSchema = z.object({
   id: z.enum(['instant', 'bilingual', 'ranked', 'companion']),
-  title: z.string().min(2).max(14),
-  desc: z.string().min(10).max(64),
+  title: z.string().min(2).max(32),
+  desc: z.string().min(10).max(128),
   icon: z.custom<LucideIcon>((v) => v != null),
   accent: z.string().min(1),
 })
@@ -37,35 +37,37 @@ const highlightSchema = z.object({
 const heroStatSchema = z.object({
   id: z.enum(['spots', 'window', 'scenes']),
   value: z.string().min(1).max(6),
-  label: z.string().min(2).max(12),
+  label: z.string().min(2).max(16),
 })
 
+// 卡面文案为 redesign-homepage-overseas-market design D-1d 英文定稿；纪律不变：
+// 只描述本仓库已交付的能力（榜单聚合、双语直答、场景预置问题）。
 export const HIGHLIGHTS: Highlight[] = highlightSchema.array().parse([
   {
     id: 'instant',
-    title: '秒级直答，不给链接堆',
-    desc: '把「签证要什么材料」拆成照着做的步骤，不必再翻十篇攻略自己拼。',
+    title: 'Answers, not link dumps',
+    desc: 'Turns “what documents do I need?” into steps you can follow, not ten forum threads to assemble yourself.',
     icon: Zap,
     accent: 'from-brand-c to-brand-a',
   },
   {
     id: 'bilingual',
-    title: '用你想的语言思考',
-    desc: '中英双语直答，翻译不是中间层——菜单、票据、口语都能原样丢进来。',
+    title: 'Think in your own language',
+    desc: 'Ask in English, get the answer in English. Menus, tickets and signs go in exactly as they are.',
     icon: Languages,
     accent: 'from-brand-a to-brand-b',
   },
   {
     id: 'ranked',
-    title: '热度来自真实查询',
-    desc: '首页 Top 10 按近 7 天查询量聚合排序，运营推荐位可插位并显式标注。',
+    title: 'Ranking from real views',
+    desc: 'The Top 10 is ordered by views over the last 7 days; editorial slots are inserted and labelled.',
     icon: Flame,
     accent: 'from-brand-glow to-brand-b',
   },
   {
     id: 'companion',
-    title: '出发前到落地后',
-    desc: '行前排行程、落地后追问打车与点单，同一个上下文不断线。',
+    title: 'Before you fly, after you land',
+    desc: 'Plan the trip first, then keep asking about taxis and menus once you arrive — one running thread.',
     icon: RouteIcon,
     accent: 'from-brand-a to-brand-c',
   },
@@ -74,10 +76,10 @@ export const HIGHLIGHTS: Highlight[] = highlightSchema.array().parse([
 // value 与站内事实同源，不是编造的营销数字：10 = 榜单容量（content/top-spots.ts），
 // 7 = 后端聚合窗口（V1 迁移的 views_7d 列），6 = AI_SCENES 实际条数（直接取长度，不手抄）。
 export const HERO_STATS: HeroStat[] = heroStatSchema.array().parse([
-  { id: 'spots', value: '10', label: '单榜热门景点' },
-  { id: 'window', value: '7 天', label: '滚动热度窗口' },
-  { id: 'scenes', value: String(AI_SCENES.length), label: '高频提问场景' },
+  { id: 'spots', value: '10', label: 'Top spots' },
+  { id: 'window', value: '7 days', label: 'Rolling window' },
+  { id: 'scenes', value: String(AI_SCENES.length), label: 'Question scenes' },
 ])
 
-export const HIGHLIGHTS_TITLE = '为什么直接问它'
-export const HIGHLIGHTS_SUBTITLE = '四件小事做到位，行前焦虑就少一大半'
+export const HIGHLIGHTS_TITLE = 'Why ask it directly'
+export const HIGHLIGHTS_SUBTITLE = 'Four things the homepage does instead of sending you back to more articles'

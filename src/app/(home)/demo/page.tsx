@@ -33,9 +33,9 @@ export default function DemoPage() {
   return (
     <main>
       <h1>my-first-project</h1>
-      {status === 'loading' && <p>正在连接后端……</p>}
+      {status === 'loading' && <p>Connecting to the backend…</p>}
       {status === 'ok' && <p id="hello-message">{message}</p>}
-      {status === 'error' && <p id="hello-error">后端不可用：{message}</p>}
+      {status === 'error' && <p id="hello-error">Backend unavailable: {message}</p>}
     </main>
   )
 }

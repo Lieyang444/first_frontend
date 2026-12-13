@@ -34,8 +34,11 @@ export async function SpotsRanking() {
       id={HOME_ANCHORS.TOP_SPOTS}
       className="mx-auto w-full max-w-6xl px-4 py-12 sm:py-16"
     >
-      <SectionHeader title="7 天最热景点" subtitle="近 7 天被最多旅行者查阅的 10 个目的地" />
-      <ol aria-label="热门景点 Top 10" className={`mt-6 ${RANKING_LIST_CLASS}`}>
+      <SectionHeader
+        title="Top spots this week"
+        subtitle="The 10 destinations travellers viewed most in the last 7 days"
+      />
+      <ol aria-label="Top 10 spots this week" className={`mt-6 ${RANKING_LIST_CLASS}`}>
         {items.map((item, index) => (
           // spot_id 已在 normalizeTopSpots 去重，可安全作 key
           <SpotCard key={item.spot_id} item={item} position={index + 1} />

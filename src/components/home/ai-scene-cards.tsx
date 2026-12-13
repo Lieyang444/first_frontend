@@ -27,11 +27,11 @@ function SceneCard({ scene }: SceneCardProps) {
           <span className="flex min-w-0 flex-col gap-0.5">
             <span className="font-medium text-foreground">{scene.label}</span>
             <span className="line-clamp-2 text-sm text-muted-foreground transition-colors group-hover:text-foreground">
-              「{scene.presetQuestion}」
+              “{scene.presetQuestion}”
             </span>
           </span>
           {/* sr-only 拼接：读屏用户先于可见文本理解点击后果（规格 §5） */}
-          <span className="sr-only">，向 AI 助手提问</span>
+          <span className="sr-only">, ask the AI assistant</span>
         </Link>
       </Card>
     </li>
@@ -43,11 +43,11 @@ export function AiSceneCards() {
   return (
     <section id={HOME_ANCHORS.AI_SCENES} className="mx-auto w-full max-w-6xl px-4 py-12 sm:py-16">
       <SectionHeader
-        title="卡在中国问题？直接问"
-        subtitle="从最常见的 6 个场景开始，点一下就把问题替你写好了"
+        title="Ask the questions you actually have"
+        subtitle="The questions people ask most, already written out — one click sends them as they are"
       />
       <ul
-        aria-label="AI 助手快捷场景"
+        aria-label="AI assistant quick prompts"
         className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"
       >
         {AI_SCENES.map((scene) => (

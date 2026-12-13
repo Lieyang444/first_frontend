@@ -44,8 +44,13 @@ beforeEach(() => {
 describe('顶部导航（直出态）', () => {
   it('导航项 href 全部由 navHref 派生：锚点走 HOME_ANCHORS，社区走 Route', async () => {
     const { header } = await loadChrome()
-    expect(header).toContain('aria-label="主导航"')
-    for (const href of ['href="#highlights"', 'href="#top-spots"', 'href="#ai-scenes"']) {
+    expect(header).toContain('aria-label="Main navigation"')
+    for (const href of [
+      'href="#highlights"',
+      'href="#top-spots"',
+      'href="#ai-scenes"',
+      'href="#how-it-works"',
+    ]) {
       expect(header).toContain(href)
     }
     expect(header).toContain('href="/community"')
@@ -53,12 +58,12 @@ describe('顶部导航（直出态）', () => {
     expect(header.indexOf('href="#main"')).toBeLessThan(header.indexOf('href="#highlights"'))
   })
 
-  it('CTA 是独立的「问 AI」，不复读 Hero 的品牌定稿文案（整页只允许一次该定稿）', async () => {
+  it('CTA 是独立的「Ask AI」，不复读 Hero 的品牌定稿文案（整页只允许一次该定稿）', async () => {
     const { header } = await loadChrome()
-    expect(header).toContain('问 AI')
-    expect(header).not.toContain('Stuck in China? Ask now')
+    expect(header).toContain('Ask AI')
+    expect(header).not.toContain('Ask TripCopilot')
     const { HERO_CONTENT } = await import('@/content/hero.config')
-    expect(HERO_CONTENT.primaryCta.label).toBe('Stuck in China? Ask now')
+    expect(HERO_CONTENT.primaryCta.label).toBe('Ask TripCopilot')
   })
 
   it('汉堡开关带 aria-expanded/aria-controls，抽屉默认不渲染（不留隐藏壳）', async () => {
@@ -66,23 +71,51 @@ describe('顶部导航（直出态）', () => {
     expect(header).toContain('aria-expanded="false"')
     expect(header).toContain('aria-controls="site-nav-drawer"')
     expect(header).not.toContain('id="site-nav-drawer"')
-    expect(header).not.toContain('主导航（移动端）')
+    expect(header).not.toContain('Main navigation (mobile)')
+  })
+
+  // redesign-homepage-overseas-market：顶栏/页脚是全站可见外框，中文残留在此最刺眼，
+  // 故除首页产物层外，DOM 层也各锁一次（剥标签后不得含 CJK）。
+  it('顶栏可见文本零 CJK', async () => {
+    const { header } = await loadChrome()
+    const visible = header.replace(/<[^>]+>/g, ' ')
+    expect(visible.trim()).not.toBe('')
+    expect(visible).not.toMatch(/[\u4e00-\u9fff]/)
   })
 })
 
 describe('页脚（直出态）', () => {
-  it('含版权行、品牌名与三组链接标题', async () => {
+  it('含版权行、品牌名与四组链接标题', async () => {
     const { footer } = await loadChrome()
     expect(footer).toMatch(/©\s*\d{4}/)
-    expect(footer).toContain('保留所有权利')
+    expect(footer).toContain('All rights reserved')
     expect(footer).toContain('TripCopilot')
-    for (const title of ['产品', '探索', '开发者']) expect(footer).toContain(title)
+    for (const title of ['Product', 'Explore', 'Developers', 'Legal']) {
+      expect(footer).toContain(title)
+    }
   })
 
-  it('外链带 target 与 rel，内链经 navHref 派生', async () => {
+  it('每个外链同时带 target 与含 noreferrer/noopener 的 rel（逐个校验而非整段在场）', async () => {
     const { footer } = await loadChrome()
-    expect(footer).toContain('target="_blank"')
-    expect(footer).toContain('rel="noreferrer noopener"')
+    const external = [...footer.matchAll(/<a\b[^>]*>/g)]
+      .map((m) => m[0])
+      .filter((tag) => /href="https:\/\//.test(tag))
+    expect(external.length).toBeGreaterThanOrEqual(1)
+    for (const tag of external) {
+      expect(tag).toContain('target="_blank"')
+      const rel = /rel="([^"]*)"/.exec(tag)?.[1] ?? ''
+      expect(rel.split(/\s+/)).toContain('noreferrer')
+      expect(rel.split(/\s+/)).toContain('noopener')
+    }
+  })
+
+  // D-7：法务链接与承载页同批——DOM 层先锁页脚给出三条站内链接，
+  // 承载页 200 / 静态直出的判据在 styling.test.mjs 产物层。
+  it('页脚含三条法务站内链接，内链经 navHref 派生', async () => {
+    const { footer } = await loadChrome()
+    for (const href of ['href="/privacy"', 'href="/terms"', 'href="/contact"']) {
+      expect(footer).toContain(href)
+    }
     expect(footer).toContain('href="/demo"')
     expect(footer).toContain('href="/spots"')
   })
@@ -91,6 +124,11 @@ describe('页脚（直出态）', () => {
     const { footer, header } = await loadChrome()
     expect(footer.match(/<h1[\s>]/g)).toBeNull()
     expect(header.match(/<h1[\s>]/g)).toBeNull()
+  })
+
+  it('页脚可见文本零 CJK（delta：页脚全部可见文案为英文）', async () => {
+    const { footer } = await loadChrome()
+    expect(footer.replace(/<[^>]+>/g, ' ')).not.toMatch(/[\u4e00-\u9fff]/)
   })
 })
 
@@ -117,12 +155,12 @@ describe('FEATURES.AI_CHAT 同开同关（外框也纳入）', () => {
     flagRef.value = false
     const { header, footer } = await loadChrome()
     expect(header).not.toContain('href="#ai-scenes"')
-    expect(header).not.toContain('问 AI')
+    expect(header).not.toContain('Ask AI')
     expect(header).toContain('href="#top-spots"') // 非 AI 项不受影响
-    expect(footer).not.toContain('AI 助手')
-    expect(footer).not.toContain('AI 提问场景')
-    expect(footer).toContain('产品亮点')
-    expect(footer).toContain('景点攻略')
+    expect(footer).not.toContain('AI Assistant')
+    expect(footer).not.toContain('AI prompt scenes')
+    expect(footer).toContain('Highlights')
+    expect(footer).toContain('Guides')
   })
 })
 

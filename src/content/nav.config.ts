@@ -9,8 +9,8 @@ import { HOME_ANCHORS, homeAnchorHref, type HomeAnchor } from '@/lib/home-anchor
 export const BRAND = {
   /** 品牌名（页脚版权行与 logo 同源） */
   name: 'TripCopilot',
-  /** ≤24 字符，导航 logo 下方/页脚标语 */
-  tagline: '中国旅行 AI 副驾',
+  /** ≤24 字符，导航 logo 下方/页脚标语（design D-1b 定稿） */
+  tagline: 'AI copilot for China',
 } as const
 
 /**
@@ -26,8 +26,8 @@ export type NavTarget =
 
 export interface NavItem {
   /** 稳定 key（不用锚点 id 命名，避免与 HOME_ANCHORS 字面量单源纪律打架） */
-  id: 'highlights' | 'spots' | 'scenes' | 'community'
-  /** ≤8 字符，导航项文案 */
+  id: 'highlights' | 'spots' | 'scenes' | 'how' | 'community'
+  /** ≤16 字符，导航项文案（D-1c：按英文重算，中文时代的 8 字上限会拦下 "Highlights"） */
   label: string
   target: NavTarget
   /** 可见性开关，与区块消费同一 FEATURES（ALWAYS 恒真） */
@@ -43,7 +43,7 @@ export interface FooterLink {
 }
 
 export interface FooterGroup {
-  id: 'product' | 'explore' | 'developers'
+  id: 'product' | 'explore' | 'developers' | 'legal'
   title: string
   links: FooterLink[]
 }
@@ -77,16 +77,16 @@ const navConfigSchema = z.object({
   }),
   items: z.array(
     z.object({
-      id: z.enum(['highlights', 'spots', 'scenes', 'community']),
-      label: z.string().min(2).max(8),
+      id: z.enum(['highlights', 'spots', 'scenes', 'how', 'community']),
+      label: z.string().min(2).max(16),
       target: targetSchema,
       flag: z.enum(['AI_CHAT', 'ALWAYS']),
     }),
   ),
   groups: z.array(
     z.object({
-      id: z.enum(['product', 'explore', 'developers']),
-      title: z.string().min(2).max(8),
+      id: z.enum(['product', 'explore', 'developers', 'legal']),
+      title: z.string().min(2).max(16),
       links: z.array(
         z.object({
           label: z.string().min(2).max(16),
@@ -111,21 +111,23 @@ function assertNavConfig(raw: unknown) {
 }
 
 const NAV_ITEMS_RAW: NavItem[] = [
-  { id: 'highlights', label: '产品亮点', target: { kind: 'anchor', anchor: HOME_ANCHORS.HIGHLIGHTS }, flag: 'ALWAYS' },
-  { id: 'spots', label: '热门榜单', target: { kind: 'anchor', anchor: HOME_ANCHORS.TOP_SPOTS }, flag: 'ALWAYS' },
-  { id: 'scenes', label: 'AI 场景', target: { kind: 'anchor', anchor: HOME_ANCHORS.AI_SCENES }, flag: 'AI_CHAT' },
-  { id: 'community', label: '社区', target: { kind: 'route', route: ROUTES.COMMUNITY }, flag: 'ALWAYS' },
+  { id: 'highlights', label: 'Highlights', target: { kind: 'anchor', anchor: HOME_ANCHORS.HIGHLIGHTS }, flag: 'ALWAYS' },
+  { id: 'spots', label: 'Top spots', target: { kind: 'anchor', anchor: HOME_ANCHORS.TOP_SPOTS }, flag: 'ALWAYS' },
+  { id: 'scenes', label: 'AI scenes', target: { kind: 'anchor', anchor: HOME_ANCHORS.AI_SCENES }, flag: 'AI_CHAT' },
+  { id: 'how', label: 'How it works', target: { kind: 'anchor', anchor: HOME_ANCHORS.HOW_IT_WORKS }, flag: 'ALWAYS' },
+  { id: 'community', label: 'Community', target: { kind: 'route', route: ROUTES.COMMUNITY }, flag: 'ALWAYS' },
 ]
 
 const FOOTER_GROUPS_RAW: FooterGroup[] = [
   {
     id: 'product',
-    title: '产品',
+    title: 'Product',
     links: [
-      { label: '产品亮点', target: { kind: 'anchor', anchor: HOME_ANCHORS.HIGHLIGHTS } },
-      { label: '热门景点榜', target: { kind: 'anchor', anchor: HOME_ANCHORS.TOP_SPOTS } },
+      { label: 'Highlights', target: { kind: 'anchor', anchor: HOME_ANCHORS.HIGHLIGHTS } },
+      { label: 'Top spots', target: { kind: 'anchor', anchor: HOME_ANCHORS.TOP_SPOTS } },
+      { label: 'How it works', target: { kind: 'anchor', anchor: HOME_ANCHORS.HOW_IT_WORKS } },
       {
-        label: 'AI 提问场景',
+        label: 'AI prompt scenes',
         target: { kind: 'anchor', anchor: HOME_ANCHORS.AI_SCENES },
         flag: 'AI_CHAT',
       },
@@ -133,25 +135,35 @@ const FOOTER_GROUPS_RAW: FooterGroup[] = [
   },
   {
     id: 'explore',
-    title: '探索',
+    title: 'Explore',
     links: [
-      { label: '景点攻略', target: { kind: 'route', route: ROUTES.GUIDES } },
-      { label: '旅行者社区', target: { kind: 'route', route: ROUTES.COMMUNITY } },
-      { label: 'AI 助手', target: { kind: 'route', route: ROUTES.AI_CHAT }, flag: 'AI_CHAT' },
+      { label: 'Guides', target: { kind: 'route', route: ROUTES.GUIDES } },
+      { label: 'Community', target: { kind: 'route', route: ROUTES.COMMUNITY } },
+      { label: 'AI Assistant', target: { kind: 'route', route: ROUTES.AI_CHAT }, flag: 'AI_CHAT' },
     ],
   },
   {
     id: 'developers',
-    title: '开发者',
+    title: 'Developers',
     links: [
-      { label: '组件演示页', target: { kind: 'page', page: '/demo' } },
-      { label: '返回首页', target: { kind: 'page', page: '/' } },
+      { label: 'Component demo', target: { kind: 'page', page: '/demo' } },
+      { label: 'Home', target: { kind: 'page', page: '/' } },
+    ],
+  },
+  // design D-7：法务链接与承载页同批交付（三条路径均在本单元静态直出，非死链）。
+  {
+    id: 'legal',
+    title: 'Legal',
+    links: [
+      { label: 'Privacy Policy', target: { kind: 'route', route: ROUTES.PRIVACY } },
+      { label: 'Terms of Use', target: { kind: 'route', route: ROUTES.TERMS } },
+      { label: 'Contact', target: { kind: 'route', route: ROUTES.CONTACT } },
     ],
   },
 ]
 
 const FOOTER_SOCIAL_RAW: FooterSocial[] = [
-  { id: 'github', label: 'GitHub 仓库', href: 'https://github.com/Lieyang444/first', icon: 'github' },
+  { id: 'github', label: 'GitHub', href: 'https://github.com/Lieyang444/first', icon: 'github' },
 ]
 
 // 构建期即校验（同 hero.config / feature-nav 口径：非法配置不留到运行时）

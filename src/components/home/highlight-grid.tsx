@@ -40,7 +40,7 @@ export function HighlightGrid() {
     >
       <div aria-hidden="true" className="fx-orb fx-orb-aurora -top-10 right-0 h-56 w-72 bg-brand-a/12" />
       <SectionHeader title={HIGHLIGHTS_TITLE} subtitle={HIGHLIGHTS_SUBTITLE} />
-      <ul aria-label="产品亮点" className="relative mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <ul aria-label="Product highlights" className="relative mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {HIGHLIGHTS.map((item, i) => (
           <HighlightCard key={item.id} item={item} index={i} />
         ))}

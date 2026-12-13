@@ -88,16 +88,38 @@ describe('构建冒烟：产物含 Tailwind 编译 CSS + 首页 SSR 直出', () 
     const manifest = JSON.parse(readFileSync(join(root, '.next/prerender-manifest.json'), 'utf8'))
     expect(Object.keys(manifest.routes ?? {})).not.toContain('/')
     expect(Object.keys(manifest.routes ?? {})).toContain('/demo') // 对照组：无取数的页仍静态
+    // redesign-homepage-overseas-market D-7：法务承载页零取数，应与 /demo 同为静态预渲染
+    for (const path of ['/privacy', '/terms', '/contact']) {
+      expect(Object.keys(manifest.routes ?? {}), `${path} 应静态直出`).toContain(path)
+    }
   })
 
   // homepage-hero design D-7 后半段：真 Next 渲染产物断言（vitest 层做不了 priority→fetchpriority 映射）
-  it('首页 HTML 含定稿 CTA 文案、唯一 h1 与 fetchpriority="high" 背景图', () => {
+  // redesign-homepage-overseas-market D-3：定稿 CTA 由中文改判为英文，旧串转为"不得在场"负例。
+  it('首页 HTML 含定稿英文 CTA 文案、唯一 h1 与 fetchpriority="high" 背景图', () => {
     const html = homeHtml
-    expect(html).toContain('Stuck in China? Ask now')
+    expect(html).toContain('Ask TripCopilot')
+    expect(html).not.toContain('Stuck in China? Ask now') // delta 场景"旧中文定稿不再存在"
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1)
     expect(html).toMatch(/<img[^>]*fetchpriority="high"[^>]*>/i)
     // demo 三态页已让位首页 → 迁 /demo（demo-api MODIFIED delta），旧 h1 不得再出现在首页产物
     expect(html).not.toContain('my-first-project</h1>')
+  })
+
+  // redesign-homepage-overseas-market D-3 末行：中文回潮是这次改版最容易复发的缺陷，
+  // 故在真渲染产物上锁"可见文本零 CJK"（剥 script 的 RSC payload 与 style，再剥标签）。
+  it('首页可见文本零 CJK（全站英文，中文文案退役；数据侧榜单标题按裁决 3 除外）', () => {
+    let html = homeHtml
+      .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+      .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+      .replace(/<!--[\s\S]*?-->/g, ' ')
+    // D-1c / 裁决 3：上游 title 现为中文专名，英文 title_en 另开单元交付。后端在跑时
+    // 这些标题会真实出现在首页，不摘除 #top-spots 整块会让本断言替未交付的契约改动买单。
+    const spotsStart = html.indexOf('id="top-spots"')
+    const spotsEnd = spotsStart >= 0 ? html.indexOf('</section>', spotsStart) : -1
+    if (spotsEnd >= 0) html = html.slice(0, spotsStart) + html.slice(spotsEnd + '</section>'.length)
+    const visible = html.replace(/<[^>]+>/g, ' ')
+    expect(visible).not.toMatch(/[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/)
   })
 
   // add-homepage-ai-entry：区块参与首页 SSR 直出（规格 §7 性能与静态性的产物层断言；
@@ -105,13 +127,13 @@ describe('构建冒烟：产物含 Tailwind 编译 CSS + 首页 SSR 直出', () 
   it('首页 HTML 含 AiSceneCards 区块直出（容器 id + 区块标题 + 场景卡链接）', () => {
     const html = homeHtml
     expect(html).toContain('id="ai-scenes"')
-    expect(html).toContain('卡在中国问题？直接问')
-    expect(html).toContain('签证材料')
-    expect(html).toContain('紧急求助')
+    expect(html).toContain('Ask the questions you actually have')
+    expect(html).toContain('Visa')
+    expect(html).toContain('Emergency')
     // 6 卡链接携 ?q= 预置问题（query 编码形态不锁，见 design D-6）
     expect(html.match(/href="\/assistant\?q=/g)).toHaveLength(6)
     // CTA 文案在可见 HTML 中恰一次（RSC payload 内嵌脚本会重复文本，故锁定文本节点上下文）
-    expect(html.match(/>Stuck in China\? Ask now</g)).toHaveLength(1)
+    expect(html.match(/>Ask TripCopilot</g)).toHaveLength(1)
   })
 
   // add-homepage-feature-nav：三卡功能导航参与首页 SSR 直出（delta 需求 4；文案为 D-6 暂定稿，
@@ -119,22 +141,54 @@ describe('构建冒烟：产物含 Tailwind 编译 CSS + 首页 SSR 直出', () 
   it('首页 HTML 含 FeatureNav 区块直出（容器 id + 三卡标题 + 社区/攻略纯路由锚点）', () => {
     const html = homeHtml
     expect(html).toContain('id="feature-nav"')
-    for (const title of ['社区', '景点攻略', 'AI 助手']) expect(html).toContain(title)
+    for (const title of ['Community', 'Guides', 'AI Assistant']) expect(html).toContain(title)
     expect(html).toContain('href="/community"')
     expect(html).toContain('href="/spots"')
+  })
+
+  // redesign-homepage-overseas-market（homepage-trust ADDED）：使用流程分区静态直出，
+  // 位置在亮点之后；不锁文案，只锁语义（<ol> + 3~4 项 + 区块唯一 h2）。
+  it('首页 HTML 含 #how-it-works 流程分区（<ol> 3~4 项 + 唯一 h2 + 排在亮点之后）', () => {
+    // RSC payload 内嵌脚本也带这些字符串，故先剥 script，只留真实 DOM 再定位切片
+    const html = homeHtml.replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    expect(html).toContain('id="how-it-works"')
+    const start = html.indexOf('id="how-it-works"')
+    const section = html.slice(start, html.indexOf('</section>', start))
+    expect(section.length).toBeGreaterThan(0)
+    expect(section).toContain('<ol')
+    const items = (section.match(/<li[\s>]/g) ?? []).length
+    expect(items).toBeGreaterThanOrEqual(3)
+    expect(items).toBeLessThanOrEqual(4)
+    expect((section.match(/<h2[\s>]/g) ?? []).length).toBe(1)
+    expect(html.indexOf('id="highlights"')).toBeLessThan(start)
+    // D-6：无素材即整块消失——本单元不产出社会证明分区，也不留空壳
+    expect(html).not.toMatch(/id="(testimonials|social-proof|partners)"/)
   })
 
   // 首页改版单元：站点外框（导航/页脚）与亮点区块参与 SSR 直出。
   // 复用同一次 build（本文件最贵操作，勿另起 describe 重复触发）。
   it('首页 HTML 含顶部导航 + #main 主体 + 亮点区块 + 页脚版权直出', () => {
     const html = homeHtml
-    expect(html).toContain('aria-label="主导航"') // 桌面导航 SSR 即在场（隐藏靠 CSS 类）
+    expect(html).toContain('aria-label="Main navigation"') // 桌面导航 SSR 即在场（隐藏靠 CSS 类）
     expect(html).toContain('href="#main"') // 跳转链接的目标锚点…
     expect(html).toContain('id="main"') // …与主体锚点成对
     expect(html).toContain('id="highlights"')
-    expect(html).toContain('为什么直接问它')
+    expect(html).toContain('Why ask it directly')
     // React 在相邻文本节点间插 <!-- --> 分隔符，会把 © 与年份打断，故剥掉注释再校验
     expect(html.replace(/<!-- -->/g, '')).toMatch(/©\s*20\d{2}/)
-    expect(html).toContain('保留所有权利')
+    expect(html).toContain('All rights reserved')
+  })
+
+  // redesign-homepage-overseas-market D-7：页脚法务链接不得形成死链——三路径在真渲染下
+  // 必须 200 且渲染出正文容器与站点外框（同批交付的承载页）。
+  it('法务三路径 200 且承载页有正文容器与页脚（非 404）', async () => {
+    for (const path of ['/privacy', '/terms', '/contact']) {
+      const res = await fetch(`${BASE}${path}`)
+      expect(res.status, `${path} 应 200`).toBe(200)
+      const html = await res.text()
+      expect(html).toContain('id="main"')
+      expect(html).toContain('<footer')
+      expect(html).toContain('aria-label="Main navigation"')
+    }
   })
 })

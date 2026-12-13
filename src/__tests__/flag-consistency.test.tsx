@@ -44,7 +44,7 @@ describe('FEATURES.AI_CHAT 一致性（区块与主 CTA 同开同关）', () => 
   it('flag=true：区块容器、主 CTA 与 nav 三卡同时在场', async () => {
     const { section, actions, nav } = await renderPair()
     expect(section).toContain('id="ai-scenes"')
-    expect(actions).toContain('Stuck in China? Ask now')
+    expect(actions).toContain('Ask TripCopilot')
     expect(nav).toContain('href="/community"')
     expect(nav).toContain('href="/spots"')
     expect(nav).toContain('href="/assistant"')
@@ -55,7 +55,7 @@ describe('FEATURES.AI_CHAT 一致性（区块与主 CTA 同开同关）', () => 
     const { section, actions } = await renderPair()
     expect(section).toBe('') // display none 级：节点根本不存在，而非隐藏样式
     expect(section).not.toContain('ai-scenes')
-    expect(actions).not.toContain('Stuck in China? Ask now')
+    expect(actions).not.toContain('Ask TripCopilot')
     expect(actions).not.toContain('/assistant')
   })
 

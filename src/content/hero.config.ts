@@ -64,12 +64,12 @@ export function assertHeroContent(raw: unknown): HeroContent {
   return heroContentSchema.parse(raw) as HeroContent
 }
 
-// title/subtitle 为暂定品牌文案（仅 primaryCta.label 系品牌定稿）；品牌视觉定稿后随
-// 背景图一并在本文件替换，快照只锁 label，不阻塞彼时的改动。
+// title/subtitle/primaryCta/品牌标语为 redesign-homepage-overseas-market design D-1b
+// 英文定稿（人从候选中选定 A 案，逐字照录，AI 不再自改品牌语）；后续改品牌视觉只换背景图。
 export const HERO_CONTENT: HeroContent = assertHeroContent({
-  title: 'Stuck in China? Ask your AI travel copilot.',
+  title: 'Travel in China without the friction',
   subtitle:
-    'Real, local answers on visas, payments, trains, menus and more — before and during your trip, in the language you think in.',
+    'Visas, payments, trains, SIM cards — get an answer in seconds instead of a day of forum threads.',
   // ai-entry 规格 §3"import 而非复制"：CTA 三要素契约来自 AI_CTA（规格 §1 契约拥有者）。
   // href 保持纯路由不带 ?q=（design D-1：presetQuestion 是否由 CTA 携带属产品决策）。
   primaryCta: {
@@ -77,12 +77,12 @@ export const HERO_CONTENT: HeroContent = assertHeroContent({
     href: AI_CTA.href,
   },
   secondaryCta: {
-    label: '浏览热门景点',
+    label: 'Browse top spots',
     anchorId: HOME_ANCHORS.TOP_SPOTS,
   },
   background: {
     desktopSrc: heroDesktop,
-    alt: 'Dusk teal fading into deep indigo, a stylized backdrop for planning travel in China',
+    alt: 'Soft daylight gradient, a stylized backdrop for planning a trip to China',
   },
   fallbackGradient: 'from-sky-600 to-indigo-700',
 })

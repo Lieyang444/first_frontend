@@ -131,12 +131,12 @@ const anchorInner = (html: string, href: string) => {
 const textOf = (h: string) => h.replace(/<[^>]*>/g, '').replace(/\n\s*/g, '')
 
 describe('FeatureNav 渲染结构（规格 §1/§3，design D-5/D-6）', () => {
-  it('区块 id 与 ul aria-label="功能导航"；容器三档网格类恒定', async () => {
+  it('区块 id 与 ul aria-label="Feature navigation"；容器三档网格类恒定', async () => {
     const { FeatureNav } = await import('@/components/home/feature-nav')
     const html = renderToStaticMarkup(<FeatureNav />)
     expect(html).toContain('id="feature-nav"')
     expect(html).toContain('<ul')
-    expect(html).toContain('aria-label="功能导航"')
+    expect(html).toContain('aria-label="Feature navigation"')
     expect(html).toContain('grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3')
   })
 
@@ -147,11 +147,11 @@ describe('FeatureNav 渲染结构（规格 §1/§3，design D-5/D-6）', () => {
     expect(hrefs).toEqual([ROUTES.COMMUNITY, ROUTES.GUIDES, ROUTES.AI_CHAT])
   })
 
-  it('每卡可访问名 = 标题+"："+副文案（sr-only 拼接，不锁具体文案）', async () => {
+  it('每卡可访问名 = 标题+": "+副文案（sr-only 拼接，不锁具体文案）', async () => {
     const { FeatureNav } = await import('@/components/home/feature-nav')
     const html = renderToStaticMarkup(<FeatureNav />)
     for (const c of FEATURE_NAV_CARDS) {
-      expect(textOf(anchorInner(html, c.href))).toBe(`${c.title}：${c.subtitle}`)
+      expect(textOf(anchorInner(html, c.href))).toBe(`${c.title}: ${c.subtitle}`)
     }
   })
 

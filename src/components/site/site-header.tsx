@@ -2,8 +2,8 @@
 
 // 首页改版单元：全站顶部导航（sticky 深色毛玻璃 + 滚动加深）。
 // 三条不可破的约束（都来自既有断言，改这里前先读）：
-//  1. CTA 文案是独立的「问 AI」，不复用 AI_CTA.label——styling.test.mjs 钉整页
-//     `>Stuck in China? Ask now<` 恰好一次，Hero 才是该文案的唯一持有者。
+//  1. CTA 文案是独立的「Ask AI」，不复用 AI_CTA.label——styling.test.mjs 钉整页
+//     `>Ask TripCopilot<` 恰好一次，Hero 才是该文案的唯一持有者。
 //  2. 导航项 href 全部经 navHref() 派生（锚点走 HOME_ANCHORS），不出现裸字符串。
 //  3. 与 AiSceneCards / Hero 主 CTA 消费同一 FEATURES.AI_CHAT：AI 项与 CTA 同开同关。
 import Link from 'next/link'
@@ -15,7 +15,7 @@ import { FEATURES } from '@/lib/features'
 import { ROUTES } from '@/lib/routes'
 import { BRAND, NAV_ITEMS, navHref, visibleNavItems } from '@/content/nav.config'
 
-const HEADER_CTA = { label: '问 AI', href: ROUTES.AI_CHAT } as const
+const HEADER_CTA = { label: 'Ask AI', href: ROUTES.AI_CHAT } as const
 
 export function SiteHeader() {
   const [scrolled, setScrolled] = useState(false)
@@ -55,7 +55,7 @@ export function SiteHeader() {
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-10 focus:rounded-lg focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:text-slate-900"
       >
-        跳到主要内容
+        Skip to main content
       </a>
 
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
@@ -75,7 +75,7 @@ export function SiteHeader() {
           </span>
         </Link>
 
-        <nav aria-label="主导航" className="hidden items-center gap-1 md:flex">
+        <nav aria-label="Main navigation" className="hidden items-center gap-1 md:flex">
           {items.map((item) => (
             <a
               key={item.id}
@@ -105,7 +105,7 @@ export function SiteHeader() {
             type="button"
             aria-expanded={open}
             aria-controls="site-nav-drawer"
-            aria-label={open ? '关闭导航' : '打开导航'}
+            aria-label={open ? 'Close navigation' : 'Open navigation'}
             onClick={() => setOpen((v) => !v)}
             className="grid size-11 place-items-center rounded-lg text-white/85 outline-none transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white/60 md:hidden"
           >
@@ -123,7 +123,7 @@ export function SiteHeader() {
           id="site-nav-drawer"
           className="fx-enter border-t border-white/10 bg-slate-950/95 px-4 pb-4 pt-2 md:hidden"
         >
-          <nav aria-label="主导航（移动端）" className="flex flex-col">
+          <nav aria-label="Main navigation (mobile)" className="flex flex-col">
             {items.map((item, i) => (
               <a
                 key={item.id}

@@ -21,7 +21,7 @@ export function HomeBlockSkeleton({ blockId, height = 280 }: HomeBlockSkeletonPr
         style={{ height }}
         className="w-full animate-pulse rounded-xl bg-muted"
       />
-      <span className="sr-only">内容加载中</span>
+      <span className="sr-only">Loading</span>
     </section>
   )
 }

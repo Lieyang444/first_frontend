@@ -1,6 +1,7 @@
 // add-homepage-feature-nav 规格 §2：功能导航三卡契约的唯一拥有者（同 ai-scenes 先例）。
 // 全部构建期常量，zod parse 于模块加载执行——非法配置在构建/CI 即失败，无降级渲染路径。
-// 改文案/图标 = 一次代码提交（本文件单点）；D-6：中文文案为暂定稿，快照只锁结构不锁文案。
+// 改文案/图标 = 一次代码提交（本文件单点）；redesign-homepage-overseas-market 起卡面
+// 文案为该单元 design D-1d 英文定稿，快照只锁结构不锁文案。
 import { z } from 'zod'
 import { Users, MapPin, Bot } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
@@ -13,9 +14,9 @@ export type FeatureKey = keyof typeof FEATURES | 'ALWAYS'
 export interface FeatureNavCard {
   /** 封闭联合：新增卡须同步扩展本联合并更新规格 §2（防配置漂移，同 AiScene.id 先例） */
   id: 'community' | 'guides' | 'ai'
-  /** 卡标题，2–8 字符 */
+  /** 卡标题，2–16 字符（D-1c：英文卡题 "AI Assistant" 会顶破旧的 8 字上限） */
   title: string
-  /** 副文案，5–40 字符；与标题拼接为链接可访问名（design D-6） */
+  /** 副文案，5–64 字符；与标题拼接为链接可访问名（design D-6） */
   subtitle: string
   /** 装饰性 lucide 图标（渲染处 aria-hidden） */
   icon: LucideIcon
@@ -29,8 +30,8 @@ const ROUTE_VALUES = Object.values(ROUTES) as [Route, ...Route[]]
 
 const cardSchema = z.object({
   id: z.enum(['community', 'guides', 'ai']),
-  title: z.string().min(2).max(8),
-  subtitle: z.string().min(5).max(40),
+  title: z.string().min(2).max(16),
+  subtitle: z.string().min(5).max(64),
   icon: z.custom<LucideIcon>((v) => v != null),
   href: z.enum(ROUTE_VALUES),
   flag: z.enum(['AI_CHAT', 'ALWAYS']),
@@ -56,27 +57,28 @@ export function assertFeatureNavCards(raw: unknown): readonly FeatureNavCard[] {
 
 // 声明序 = 渲染序（规格 §1：社区→攻略→AI），AI 卡复用既有 ROUTES.AI_CHAT（D-1：
 // 规格 §2 的 /ai 系举例措辞，稳态以 routes.ts 为唯一来源）。
+// 文案为 redesign-homepage-overseas-market design D-1d 英文定稿（卡题逐字取 D-1d 表）。
 export const FEATURE_NAV_CARDS: readonly FeatureNavCard[] = assertFeatureNavCards([
   {
     id: 'community',
-    title: '社区',
-    subtitle: '向走过中国的路的人直接提问',
+    title: 'Community',
+    subtitle: 'Ask people who have already made the trip',
     icon: Users,
     href: ROUTES.COMMUNITY,
     flag: 'ALWAYS',
   },
   {
     id: 'guides',
-    title: '景点攻略',
-    subtitle: '签证、交通与玩法的实操笔记',
+    title: 'Guides',
+    subtitle: 'Practical notes on visas, transport and routes',
     icon: MapPin,
     href: ROUTES.GUIDES,
     flag: 'ALWAYS',
   },
   {
     id: 'ai',
-    title: 'AI 助手',
-    subtitle: '随时提问，即刻得到答案',
+    title: 'AI Assistant',
+    subtitle: 'Ask anything, get an answer you can act on',
     icon: Bot,
     href: ROUTES.AI_CHAT,
     flag: 'AI_CHAT',
