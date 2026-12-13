@@ -6,6 +6,7 @@ import { Card } from '@/components/ui/card'
 import { SectionHeader } from '@/components/home/section-header'
 import { AI_SCENES, sceneHref, type AiScene } from '@/content/ai-scenes'
 import { FEATURES } from '@/lib/features'
+import { HOME_ANCHORS } from '@/lib/home-anchors'
 
 interface SceneCardProps {
   scene: AiScene
@@ -16,7 +17,8 @@ function SceneCard({ scene }: SceneCardProps) {
   const Icon = scene.icon
   return (
     <li>
-      <Card asChild size="sm" className="min-h-14 transition-colors hover:bg-muted">
+      {/* 首页改版单元：hover 抬升 + 渐变描边（fx-* 见 globals.css） */}
+      <Card asChild size="sm" className="fx-lift fx-ring-hover min-h-14 hover:bg-muted">
         <Link
           href={sceneHref(scene)}
           className="flex items-center gap-3 p-4 outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
@@ -39,7 +41,7 @@ function SceneCard({ scene }: SceneCardProps) {
 export function AiSceneCards() {
   if (!FEATURES.AI_CHAT) return null
   return (
-    <section id="ai-scenes" className="mx-auto w-full max-w-6xl px-4 py-12 sm:py-16">
+    <section id={HOME_ANCHORS.AI_SCENES} className="mx-auto w-full max-w-6xl px-4 py-12 sm:py-16">
       <SectionHeader
         title="卡在中国问题？直接问"
         subtitle="从最常见的 6 个场景开始，点一下就把问题替你写好了"

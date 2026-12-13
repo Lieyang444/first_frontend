@@ -125,5 +125,205 @@
     }
   html {
     @apply font-sans;
+    scroll-behavior: smooth;
     }
+  /* 锚点区块要让开 sticky 顶栏（h-16 = 64px），否则点导航后区块标题被压在栏下
+     （实测无此规则时 #highlights 顶边停在 -20px）。写在此处而非各组件，
+     是为了让后续新增的可锚定区块自动继承。 */
+  section[id] {
+    scroll-margin-top: 5rem;
+    }
+}
+
+/* ===========================================================================
+ * fx-*：首页视觉增强层（首页改版单元）。
+ * 放这里而不是塞进组件的原因：keyframes、多层 radial-gradient、mask 描边这类结构
+ * Tailwind utility 表达不了；组件侧只引用类名，颜色仍只从令牌取（ADR-0005 同口径）。
+ * 命名统一 fx- 前缀，便于和 shadcn 生成物、Chakra 基座区分。
+ * ========================================================================= */
+
+/* 品牌色进 @theme 命名空间 → 同时可用 from-brand-a / text-brand-c 等 utility */
+@theme inline {
+    --color-brand-a: oklch(0.72 0.19 250);
+    --color-brand-b: oklch(0.66 0.22 296);
+    --color-brand-c: oklch(0.81 0.14 195);
+    --color-brand-glow: oklch(0.75 0.20 322);
+}
+
+:root {
+    --fx-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --fx-brand-gradient: linear-gradient(
+        118deg,
+        var(--color-brand-c),
+        var(--color-brand-a) 46%,
+        var(--color-brand-b)
+    );
+    --fx-brand-gradient-hot: linear-gradient(
+        118deg,
+        var(--color-brand-c),
+        var(--color-brand-a) 38%,
+        var(--color-brand-glow)
+    );
+    --fx-grid-line: color-mix(in oklab, var(--color-brand-a) 26%, transparent);
+}
+
+@keyframes fx-aurora {
+    0%   { transform: translate3d(-6%, -4%, 0) scale(1); }
+    50%  { transform: translate3d(7%, 5%, 0) scale(1.18); }
+    100% { transform: translate3d(-3%, 7%, 0) scale(1.06); }
+}
+
+@keyframes fx-float {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-10px); }
+}
+
+@keyframes fx-fade-up {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: none; }
+}
+
+@keyframes fx-grid-pan {
+    to { background-position: 96px 96px; }
+}
+
+@keyframes fx-marquee {
+    to { transform: translateX(-50%); }
+}
+
+@keyframes fx-sheen {
+    to { transform: translateX(260%) skewX(-18deg); }
+}
+
+/* 光晕球：只作装饰，pointer-events 关掉以免吃掉卡片 hover */
+.fx-orb {
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(64px);
+    pointer-events: none;
+}
+.fx-orb-aurora { animation: fx-aurora var(--fx-aurora-duration, 18s) ease-in-out infinite alternate; }
+.fx-float { animation: fx-float 7s ease-in-out infinite; }
+
+/* 首屏 stagger 入场：纯 CSS，禁 JS 也照常播放（动画不是内容的依赖） */
+.fx-enter {
+    animation: fx-fade-up 0.75s var(--fx-ease) both;
+    animation-delay: var(--fx-delay, 0ms);
+}
+
+/* 网格纹理层，缓慢平移 */
+.fx-grid {
+    background-image:
+        linear-gradient(to right, var(--fx-grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--fx-grid-line) 1px, transparent 1px);
+    background-size: 48px 48px;
+    animation: fx-grid-pan 32s linear infinite;
+}
+
+/* 渐变文字：背景裁剪，不支持 clip 的浏览器仍是实色字（color 兜底在前） */
+.fx-text-brand {
+    color: var(--color-brand-a);
+    background-image: var(--fx-brand-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+.fx-text-hero {
+    color: #fff;
+    background-image: linear-gradient(170deg, #fff 30%, color-mix(in oklab, white 62%, var(--color-brand-c)) 78%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* 悬停渐变描边（mask 挖空法：1px 描边不占布局，CLS=0） */
+.fx-ring-hover { position: relative; }
+.fx-ring-hover::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: var(--fx-brand-gradient-hot);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 0.28s linear;
+    pointer-events: none;
+}
+.fx-ring-hover:hover::before,
+.fx-ring-hover:focus-within::before { opacity: 1; }
+
+/* 卡片抬升 + 品牌色投影 */
+.fx-lift {
+    transition:
+        transform 0.28s var(--fx-ease),
+        box-shadow 0.28s var(--fx-ease),
+        background-color 0.28s linear;
+}
+.fx-lift:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 44px -22px color-mix(in oklab, var(--color-brand-a) 60%, transparent);
+}
+
+/* 主 CTA 的光扫：::after 一条斜向高光，hover/focus 时掠过 */
+.fx-sheen { position: relative; overflow: hidden; }
+.fx-sheen::after {
+    content: "";
+    position: absolute;
+    top: -20%;
+    left: -60%;
+    width: 36%;
+    height: 140%;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent);
+    transform: translateX(0) skewX(-18deg);
+    opacity: 0;
+    pointer-events: none;
+}
+.fx-sheen:hover::after,
+.fx-sheen:focus-visible::after {
+    opacity: 1;
+    animation: fx-sheen 0.85s var(--fx-ease);
+}
+
+/* 跑马灯：轨道内含两份等长内容，位移 50% 即无缝循环 */
+.fx-marquee { overflow: hidden; }
+.fx-marquee-track {
+    display: flex;
+    width: max-content;
+    animation: fx-marquee var(--fx-marquee-duration, 34s) linear infinite;
+}
+.fx-marquee:hover .fx-marquee-track { animation-play-state: paused; }
+
+/* 滚动渐显（渐进增强）：只有"浏览器支持 scripting 媒体特性"时才允许先隐藏，
+ * 否则（含禁 JS 与老浏览器）保持可见——HTML 直出的内容不能因为没 JS 就看不见。 */
+@media (scripting: enabled) {
+    .fx-reveal[data-fx-state="idle"] {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+}
+.fx-reveal[data-fx-state="shown"] {
+    animation: fx-fade-up 0.7s var(--fx-ease) both;
+    animation-delay: var(--fx-delay, 0ms);
+}
+
+/* 动效偏好降级：放在最后，靠层叠顺序覆盖前面的动画声明（不用 !important） */
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .fx-orb-aurora,
+    .fx-float,
+    .fx-enter,
+    .fx-grid,
+    .fx-marquee-track,
+    .fx-reveal[data-fx-state="shown"],
+    .fx-sheen:hover::after,
+    .fx-sheen:focus-visible::after {
+        animation: none;
+    }
+    .fx-reveal[data-fx-state="idle"] { opacity: 1; transform: none; }
+    .fx-sheen::after { opacity: 0; }
+    .fx-lift:hover { transform: none; }
 }

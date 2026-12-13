@@ -5,6 +5,7 @@
 import Link from 'next/link'
 import { Card } from '@/components/ui/card'
 import { FEATURE_NAV_CARDS, gridItemClass, visibleNavCards, type FeatureNavCard } from '@/content/feature-nav'
+import { HOME_ANCHORS } from '@/lib/home-anchors'
 
 interface NavCardProps {
   card: FeatureNavCard
@@ -16,7 +17,8 @@ function NavCard({ card, spanClass }: NavCardProps) {
   const Icon = card.icon
   return (
     <li className={spanClass}>
-      <Card asChild size="sm" className="h-full transition-colors hover:bg-muted">
+      {/* 首页改版单元：hover 抬升 + 渐变描边（fx-* 见 globals.css） */}
+      <Card asChild size="sm" className="fx-lift fx-ring-hover h-full hover:bg-muted">
         <Link
           href={card.href}
           className="flex h-full flex-col items-start gap-2 p-5 outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
@@ -36,7 +38,7 @@ export function FeatureNav() {
   const cards = visibleNavCards(FEATURE_NAV_CARDS)
   if (cards.length === 0) return null
   return (
-    <section id="feature-nav" className="mx-auto w-full max-w-6xl px-4 py-12 sm:py-16">
+    <section id={HOME_ANCHORS.FEATURE_NAV} className="mx-auto w-full max-w-6xl px-4 py-12 sm:py-16">
       {/* D-5：默认无 SectionHeader 标题，纯三卡（Hero/场景卡区已有导语）；
           容器类恒定串为 styling 冒烟锁定目标，gap 类只能后置 */}
       <ul

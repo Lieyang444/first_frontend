@@ -21,7 +21,8 @@ export function SpotCard({ item, position }: SpotCardProps) {
   const rank = position ?? item.rank
   return (
     <li className={RANKING_ITEM_CLASS}>
-      <Card asChild size="sm" className="h-full overflow-hidden p-0 transition-colors hover:bg-muted">
+      {/* 首页改版单元：hover 抬升 + 渐变描边（fx-* 见 globals.css），故移除单属性的 transition-colors */}
+      <Card asChild size="sm" className="fx-lift fx-ring-hover h-full overflow-hidden p-0 hover:bg-muted">
         <Link
           href={spotDetailHref(item.spot_id)}
           className="flex h-full flex-col outline-none focus-visible:ring-2 focus-visible:ring-ring/60"

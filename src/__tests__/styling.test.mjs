@@ -123,4 +123,18 @@ describe('构建冒烟：产物含 Tailwind 编译 CSS + 首页 SSR 直出', () 
     expect(html).toContain('href="/community"')
     expect(html).toContain('href="/spots"')
   })
+
+  // 首页改版单元：站点外框（导航/页脚）与亮点区块参与 SSR 直出。
+  // 复用同一次 build（本文件最贵操作，勿另起 describe 重复触发）。
+  it('首页 HTML 含顶部导航 + #main 主体 + 亮点区块 + 页脚版权直出', () => {
+    const html = homeHtml
+    expect(html).toContain('aria-label="主导航"') // 桌面导航 SSR 即在场（隐藏靠 CSS 类）
+    expect(html).toContain('href="#main"') // 跳转链接的目标锚点…
+    expect(html).toContain('id="main"') // …与主体锚点成对
+    expect(html).toContain('id="highlights"')
+    expect(html).toContain('为什么直接问它')
+    // React 在相邻文本节点间插 <!-- --> 分隔符，会把 © 与年份打断，故剥掉注释再校验
+    expect(html.replace(/<!-- -->/g, '')).toMatch(/©\s*20\d{2}/)
+    expect(html).toContain('保留所有权利')
+  })
 })
