@@ -1,10 +1,11 @@
 'use client'
-// 由 src/App.vue 等价重写（demo-api spec）：loading / ok / error 三态互斥，
-// 数据经薄 BFF（/api/hello Route Handler）转发到 Spring Boot 后端。
+// 由 src/app/page.jsx 逻辑等价迁移（homepage-hero design D-5：首页让位 Hero，demo 挂 /demo，
+// demo-api MODIFIED delta 记录挂载路径变更）。loading / ok / error 三态互斥语义与
+// 薄 BFF（/api/hello）链路零改动；借迁移顺路转 .tsx 纳入 strict 底座。
 import { useEffect, useState } from 'react'
 import { fetchHello } from '@/lib/api.js'
 
-export default function HomePage() {
+export default function DemoPage() {
   // 页面状态机：loading / ok / error 三态互斥，渲染按 status 输出对应段落
   const [status, setStatus] = useState('loading')
   // 成功时存后端返回的 message 文本；失败时存异常的字符串形式（供错误段落展示原因）
@@ -36,5 +37,5 @@ export default function HomePage() {
       {status === 'ok' && <p id="hello-message">{message}</p>}
       {status === 'error' && <p id="hello-error">后端不可用：{message}</p>}
     </main>
-  );
+  )
 }

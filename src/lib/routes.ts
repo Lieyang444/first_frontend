@@ -1,0 +1,9 @@
+// 路由常量单一来源（homepage-hero D-1/D-2：本文件由 add-homepage-hero 创建并拥有）。
+// AI 助手页本体随 homepage-ai-entry 单元交付；短期 /assistant 404 属预期中间态，
+// 改名防护 = 引用处类型收窄编译失败 + CI 死链检查（ai-entry 规格承接）。
+export const ROUTES = {
+  AI_CHAT: '/assistant',
+} as const
+
+// href 等一切"站内路由"的类型收紧到此联合，禁止裸字符串（规格 §3）。
+export type Route = (typeof ROUTES)[keyof typeof ROUTES]
