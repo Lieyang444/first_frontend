@@ -3,6 +3,7 @@
 import { z } from 'zod'
 import type { StaticImageData } from 'next/image'
 import heroDesktop from '@/assets/hero-desktop.webp'
+import { AI_CTA } from '@/content/ai-scenes'
 import { ROUTES, type Route } from '@/lib/routes'
 
 export interface HeroContent {
@@ -68,9 +69,11 @@ export const HERO_CONTENT: HeroContent = assertHeroContent({
   title: 'Stuck in China? Ask your AI travel copilot.',
   subtitle:
     'Real, local answers on visas, payments, trains, menus and more — before and during your trip, in the language you think in.',
+  // ai-entry 规格 §3"import 而非复制"：CTA 三要素契约来自 AI_CTA（规格 §1 契约拥有者）。
+  // href 保持纯路由不带 ?q=（design D-1：presetQuestion 是否由 CTA 携带属产品决策）。
   primaryCta: {
-    label: 'Stuck in China? Ask now',
-    href: ROUTES.AI_CHAT,
+    label: AI_CTA.label,
+    href: AI_CTA.href,
   },
   secondaryCta: {
     label: '浏览热门景点',

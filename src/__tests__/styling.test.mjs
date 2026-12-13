@@ -57,4 +57,18 @@ describe('构建冒烟：产物含 Tailwind 编译 CSS + Hero 首屏直出', () 
     // demo 三态页已让位首页 → 迁 /demo（demo-api MODIFIED delta），旧 h1 不得再出现在首页产物
     expect(html).not.toContain('my-first-project</h1>')
   })
+
+  // add-homepage-ai-entry：区块参与首页 SSR 直出（规格 §7 性能与静态性的产物层断言；
+  // 零网络请求/hydration 告警属浏览器层，移交 add-frontend-e2e-toolchain）
+  it('首页 HTML 含 AiSceneCards 区块直出（容器 id + 区块标题 + 场景卡链接）', () => {
+    const html = readFileSync(join(root, '.next/server/app/index.html'), 'utf8')
+    expect(html).toContain('id="ai-scenes"')
+    expect(html).toContain('卡在中国问题？直接问')
+    expect(html).toContain('签证材料')
+    expect(html).toContain('紧急求助')
+    // 6 卡链接携 ?q= 预置问题（query 编码形态不锁，见 design D-6）
+    expect(html.match(/href="\/assistant\?q=/g)).toHaveLength(6)
+    // CTA 文案在可见 HTML 中恰一次（RSC payload 内嵌脚本会重复文本，故锁定文本节点上下文）
+    expect(html.match(/>Stuck in China\? Ask now</g)).toHaveLength(1)
+  })
 })

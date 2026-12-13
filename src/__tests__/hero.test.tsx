@@ -23,6 +23,8 @@ vi.mock('next/image', () => ({
 const { HeroSection } = await import('@/components/home/hero-section')
 const { HERO_CONTENT, assertHeroContent } = await import('@/content/hero.config')
 const { ROUTES } = await import('@/lib/routes')
+const { AI_CTA } = await import('@/content/ai-scenes')
+const { AiSceneCards } = await import('@/components/home/ai-scene-cards')
 
 const render = (content: Parameters<typeof HeroSection>[0]['content']) =>
   renderToStaticMarkup(<HeroSection content={content} />)
@@ -115,5 +117,24 @@ describe('Hero 内容构建期校验（zod，负例即构建/CI 失败）', () =
         secondaryCta: { label: '看榜单', anchorId: 'Top_Spots' },
       }),
     ).toThrow()
+  })
+})
+
+// add-homepage-ai-entry：Hero 侧对 AI_CTA 契约的消费互锁（design D-1）。
+// Hero CTA 保持纯路由不带 ?q=（稳态 homepage-hero 规格 Scenario 钉"单一 <a href="/assistant">"）；
+// "import 而非复制"由 hero.config.ts 唯一 import 点保证，此处断言值同源与合页唯一性。
+describe('ai-entry 契约互锁（AI_CTA 单一来源）', () => {
+  it('hero.config 的 primaryCta 与 AI_CTA 导出内容同源，href 保持纯路由', () => {
+    expect(HERO_CONTENT.primaryCta.label).toBe(AI_CTA.label)
+    expect(HERO_CONTENT.primaryCta.href).toBe(AI_CTA.href)
+    expect(AI_CTA.href).toBe(ROUTES.AI_CHAT) // 不带 ?q=（D-1：presetQuestion 由场景卡/AI 域消费）
+  })
+
+  it('合页（Hero + AiSceneCards）同屏 "Stuck in China? Ask now" 有且仅有一个', () => {
+    const html =
+      render(HERO_CONTENT) + renderToStaticMarkup(<AiSceneCards />)
+    expect(html.match(/Stuck in China\? Ask now/g)).toHaveLength(1)
+    // 场景卡不复制该文案作卡面（presetQuestion 语义独立）
+    expect(renderToStaticMarkup(<AiSceneCards />)).not.toContain('Stuck in China? Ask now')
   })
 })

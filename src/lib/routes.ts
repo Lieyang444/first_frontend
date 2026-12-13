@@ -7,3 +7,8 @@ export const ROUTES = {
 
 // href 等一切"站内路由"的类型收紧到此联合，禁止裸字符串（规格 §3）。
 export type Route = (typeof ROUTES)[keyof typeof ROUTES]
+
+// 与 AI 域的共享契约常量（homepage-ai-entry 规格 §4：与路由常量同文件管理）。
+// 场景卡/CTA 预置问题经 ?q= 透传；编码方式 URLSearchParams、长度上限 2048 字节，
+// 契约唯一出处 = openspec/homepage/homepage-ai-entry.md §4，AI 域不得反向修改。
+export const AI_QUERY_PARAM = 'q' as const
