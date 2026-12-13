@@ -20,3 +20,8 @@ coverage/
 .cache/
 .tmp/
 *.tsbuildinfo
+
+# `next dev` 每次启动按 node_modules/next/dist/server/lib/generate-agent-files.js 重写的
+# agent 说明块：内容由 next 版本决定、不是我们的代码，入库会让每次升级都产生噪声 diff，
+# 故忽略（忽略后 git status 同样干净）。需要看它时本地跑一次 dev 即生成。
+AGENTS.md
