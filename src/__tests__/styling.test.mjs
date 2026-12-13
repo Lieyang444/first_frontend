@@ -71,4 +71,14 @@ describe('构建冒烟：产物含 Tailwind 编译 CSS + Hero 首屏直出', () 
     // CTA 文案在可见 HTML 中恰一次（RSC payload 内嵌脚本会重复文本，故锁定文本节点上下文）
     expect(html.match(/>Stuck in China\? Ask now</g)).toHaveLength(1)
   })
+
+  // add-homepage-feature-nav：三卡功能导航参与首页 SSR 直出（delta 需求 4；文案为 D-6 暂定稿，
+  // 冒烟只断言在场不锁次数——RSC payload 双写教训见 ai-entry 轮）
+  it('首页 HTML 含 FeatureNav 区块直出（容器 id + 三卡标题 + 社区/攻略纯路由锚点）', () => {
+    const html = readFileSync(join(root, '.next/server/app/index.html'), 'utf8')
+    expect(html).toContain('id="feature-nav"')
+    for (const title of ['社区', '景点攻略', 'AI 助手']) expect(html).toContain(title)
+    expect(html).toContain('href="/community"')
+    expect(html).toContain('href="/spots"')
+  })
 })

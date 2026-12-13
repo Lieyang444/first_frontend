@@ -25,6 +25,7 @@ const { HERO_CONTENT, assertHeroContent } = await import('@/content/hero.config'
 const { ROUTES } = await import('@/lib/routes')
 const { AI_CTA } = await import('@/content/ai-scenes')
 const { AiSceneCards } = await import('@/components/home/ai-scene-cards')
+const { FeatureNav } = await import('@/components/home/feature-nav') // add-homepage-feature-nav
 
 const render = (content: Parameters<typeof HeroSection>[0]['content']) =>
   renderToStaticMarkup(<HeroSection content={content} />)
@@ -130,11 +131,14 @@ describe('ai-entry 契约互锁（AI_CTA 单一来源）', () => {
     expect(AI_CTA.href).toBe(ROUTES.AI_CHAT) // 不带 ?q=（D-1：presetQuestion 由场景卡/AI 域消费）
   })
 
-  it('合页（Hero + AiSceneCards）同屏 "Stuck in China? Ask now" 有且仅有一个', () => {
+  it('合页（Hero + AiSceneCards + FeatureNav）同屏 "Stuck in China? Ask now" 有且仅有一个', () => {
     const html =
-      render(HERO_CONTENT) + renderToStaticMarkup(<AiSceneCards />)
+      render(HERO_CONTENT) +
+      renderToStaticMarkup(<AiSceneCards />) +
+      renderToStaticMarkup(<FeatureNav />)
     expect(html.match(/Stuck in China\? Ask now/g)).toHaveLength(1)
-    // 场景卡不复制该文案作卡面（presetQuestion 语义独立）
+    // 场景卡/功能导航卡都不复制该文案作卡面（语义独立；nav AI 卡仅链接不复读 CTA）
     expect(renderToStaticMarkup(<AiSceneCards />)).not.toContain('Stuck in China? Ask now')
+    expect(renderToStaticMarkup(<FeatureNav />)).not.toContain('Stuck in China? Ask now')
   })
 })

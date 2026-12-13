@@ -3,6 +3,10 @@
 // 改名防护 = 引用处类型收窄编译失败 + CI 死链检查（ai-entry 规格承接）。
 export const ROUTES = {
   AI_CHAT: '/assistant',
+  // add-homepage-feature-nav design D-1：社区/攻略目标页未交付，短期 404 属预期中间态
+  // （同 /assistant 先例：改名防护 = 引用处类型收窄编译失败 + CI 死链检查）。
+  COMMUNITY: '/community',
+  GUIDES: '/spots',
 } as const
 
 // href 等一切"站内路由"的类型收紧到此联合，禁止裸字符串（规格 §3）。
