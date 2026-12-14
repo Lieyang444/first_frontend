@@ -336,6 +336,13 @@ test.describe('首页 Hero（移动 390x844 · 响应式）', () => {
   })
 
   test('顶栏移动端导航 —— 桌面导航隐藏，汉堡开合抽屉并可 Escape 关闭', async ({ page }) => {
+    // 交互前提是 React 已经 hydrate：抽屉由 useState 条件渲染（site-header.tsx:22/122），
+    // 没 hydrate 时点击只落在 SSR 静态 DOM 上，drawer 永远不出现。本沙箱的 next dev 实测：
+    // HMR WebSocket 在浏览器侧握手失败（curl 直连同一 URL 返回 101，浏览器报 ERR_INVALID_HTTP_RESPONSE），
+    // 页面 473 个元素里 0 个带 __reactFiber$，也没有 hydration 报错；同一份源码的 next start 产物
+    // fiber 正常、这条通过。属于本环境的 dev 引导问题而非产品缺陷，按「前提不成立就显式 skip」
+    // 的口径钉在生产产物上，不在 dev 假装通过，也不把已知缺陷静默删掉。
+    test.skip(!IS_PROD, '抽屉依赖 React hydrate；本沙箱 next dev 的 HMR WS 握手失败导致 0 fiber（473 元素实测），只在 next start 产物上验')
     await gotoHome(page)
 
     // exact: true 才能把桌面导航与抽屉的「Main navigation (mobile)」区分开。
