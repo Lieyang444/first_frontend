@@ -115,9 +115,12 @@ describe('构建冒烟：产物含 Tailwind 编译 CSS + 首页 SSR 直出', () 
       .replace(/<!--[\s\S]*?-->/g, ' ')
     // D-1c / 裁决 3：上游 title 现为中文专名，英文 title_en 另开单元交付。后端在跑时
     // 这些标题会真实出现在首页，不摘除 #top-spots 整块会让本断言替未交付的契约改动买单。
-    const spotsStart = html.indexOf('id="top-spots"')
-    const spotsEnd = spotsStart >= 0 ? html.indexOf('</section>', spotsStart) : -1
-    if (spotsEnd >= 0) html = html.slice(0, spotsStart) + html.slice(spotsEnd + '</section>'.length)
+    // 摘除必须**全局**做：榜单在产物里出现两次 —— Suspense 骨架
+    // `<template id="B:0"><section id="top-spots" aria-busy="true">` 与真内容
+    // `<div hidden id="S:0"><section id="top-spots">`。原先只切 indexOf 命中的第一处，
+    // 那正是没有中文的骨架，真标题全留在 hidden 块里 → 后端一起就跑就红（2026-12-14 实测：
+    // 在未改动的基线上同样失败，属既有缺陷）。榜单 section 内不嵌 section，故非贪婪可行。
+    html = html.replace(/<section id="top-spots"[\s\S]*?<\/section>/g, ' ')
     const visible = html.replace(/<[^>]+>/g, ' ')
     expect(visible).not.toMatch(/[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/)
   })
@@ -189,6 +192,35 @@ describe('构建冒烟：产物含 Tailwind 编译 CSS + 首页 SSR 直出', () 
       expect(html).toContain('id="main"')
       expect(html).toContain('<footer')
       expect(html).toContain('aria-label="Main navigation"')
+    }
+  })
+
+  // 封面自托管后的硬断言。这条的由来：seed 曾把 cover_url 写成 https://images.example.com/...
+  // （一个不存在的域），next/image 代理打上游失败直接返 500，前端 onError 降级成渐变占位，
+  // 于是 8 张封面在首页**看起来完全正常**地挂了很久 —— 页面看不出来，只有产物层能看出来。
+  // 断言"必须是站内相对路径"比"必须 200"更前置：假域名会在解码阶段就红，而不是等到网络层。
+  it('首页 HTML 里每个 /_next/image 都指向站内路径且返回 200', async () => {
+    // RSC payload 里的 URL 带转义引号，故同时以引号和反斜杠收尾；HTML 实体 &amp; 要先还原。
+    const found =
+      homeHtml.replace(/&amp;/g, '&').match(/\/_next\/image\?[^"'\s\\]+/g) ?? []
+    expect(found.length, '首页至少应有 Hero 背景图走 /_next/image').toBeGreaterThan(0)
+    for (const raw of new Set(found)) {
+      const url = new URL(raw, BASE)
+      const origin = url.searchParams.get('url')
+      expect(origin, `封面 url 参数应是站内相对路径，实得 ${origin}`).toMatch(/^\//)
+      const res = await fetch(url)
+      expect(res.status, `${raw} 应 200`).toBe(200)
+    }
+  })
+
+  // 封面三态的可观测口径（data-cover）要真的落到 <img> 上，浏览器巡检才分得清 ok/error。
+  // 后端没跑时首页没有榜单（规格 §1 空数据不渲染区块），此时无对象可断言，直接跳过。
+  it('榜单封面 <img> 透传 data-cover="ok"（Next 16 把 data-* 带到 img 上）', () => {
+    const start = homeHtml.indexOf('id="top-spots"')
+    if (start < 0) return
+    const block = homeHtml.slice(start, homeHtml.indexOf('</section>', start))
+    for (const tag of block.match(/<img[^>]*_next\/image[^>]*>/g) ?? []) {
+      expect(tag).toMatch(/data-cover="ok"/)
     }
   })
 })

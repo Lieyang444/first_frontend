@@ -2,14 +2,17 @@
 // 沿用 ai-scene-cards 的先例：单一焦点目标、读屏不产生嵌套链接（design D-4 同源）。
 import Link from 'next/link'
 import { Card } from '@/components/ui/card'
-import { RANKING_ITEM_CLASS, spotDetailHref, spotDisplayName, type TopSpot } from '@/content/top-spots'
+import {
+  COVER_PLACEHOLDER_CLASS,
+  RANKING_ITEM_CLASS,
+  spotDetailHref,
+  spotDisplayName,
+  type TopSpot,
+} from '@/content/top-spots'
 import { RankBadge } from '@/components/home/rank-badge'
 import { RecommendedBadge } from '@/components/home/recommended-badge'
 import { SpotCover } from '@/components/home/spot-cover'
 import { ViewsLabel } from '@/components/home/views-label'
-
-// 与 spot-cover 的失败态同尺寸同渐变：null 与"加载失败"两态视觉一致（规格 §4）。
-const PLACEHOLDER_CLASS = 'aspect-[4/3] w-full bg-gradient-to-br from-sky-200 to-indigo-300'
 
 interface SpotCardProps {
   item: TopSpot
@@ -32,7 +35,7 @@ export function SpotCard({ item, position }: SpotCardProps) {
           {item.cover_url ? (
             <SpotCover src={item.cover_url} alt={name} />
           ) : (
-            <div data-cover="placeholder" className={PLACEHOLDER_CLASS} />
+            <div data-cover="placeholder" className={COVER_PLACEHOLDER_CLASS} />
           )}
           <span className="flex flex-col gap-1.5 p-3">
             <span className="flex items-center gap-2">

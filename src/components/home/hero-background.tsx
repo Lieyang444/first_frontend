@@ -15,8 +15,12 @@ export function HeroBackground({ background, fallbackGradient }: HeroBackgroundP
         src={background.desktopSrc}
         alt={background.alt}
         fill
-        priority // 产物生成 <link rel="preload" as="image">
-        // next@16.5 起 priority 不再自动带 fetchpriority，需显式传（规格 §4 要求 img 携带该标记）
+        // v16 起 priority 已 @deprecated（node_modules/next/dist/shared/lib/get-img-props.d.ts:25），
+        // preload 是官方替代、同样产出 <link rel="preload" as="image"> 并把 loading 置 eager。
+        // 继续写 priority 不会立刻坏，但它是一条会随大版本失效的死路，且 tsc 侧标灰无人处理。
+        preload
+        // next@16.5 起 preload/priority 都不再自动带 fetchpriority，需显式传（规格 §4 要求 img 携带该标记；
+        // styling.test.mjs 在真产物 HTML 上锁 fetchpriority="high"）。
         fetchPriority="high"
         sizes="(min-width: 1366px) 1366px, 100vw" // mobile-first 档位 375/768/1366
         className="object-cover"

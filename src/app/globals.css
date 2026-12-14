@@ -217,6 +217,17 @@
      * 承载色得跟着令牌走（contrast.test.mjs 用它实算 CTA 端点对比度）。 */
     --fx-on-brand: oklch(0.99 0.005 250);
 
+    /* 封面占位（榜单 cover_url 为 null 或加载失败两态）。与 --fx-brand-gradient 同 118deg、
+     * 同青→蓝→紫三段色相，但用 color-mix 压到接近表面强度：满饱和的品牌渐变直接铺 10 张卡，
+     * 会比卡面标题更抢眼，榜单就从"内容"变成"色块墙"。
+     * 组件层只写 .fx-cover-missing，不出现颜色字面量（redesign-homepage-overseas-market D-4）。 */
+    --fx-cover-missing: linear-gradient(
+        118deg,
+        color-mix(in oklab, var(--color-brand-c) 24%, var(--fx-surface-hero)),
+        color-mix(in oklab, var(--color-brand-a) 30%, var(--fx-surface-hero)) 46%,
+        color-mix(in oklab, var(--color-brand-b) 24%, var(--fx-surface-hero))
+    );
+
     /* --- 留白刻度（D-4「加大间距刻度」）------------------------------------
      * 用 clamp 而不是断点类：区块节奏随视口连续放大，桌面拿到海外站常见的宽松留白，
      * 390px 仍收在 3.5rem，不会把首屏挤成一团。组件写 fx-shell / fx-section 取用。 */
@@ -296,6 +307,21 @@
         linear-gradient(to bottom, var(--fx-grid-line) 1px, transparent 1px);
     background-size: 48px 48px;
     animation: fx-grid-pan 32s linear infinite;
+}
+
+/* 榜单封面占位：null 与"加载失败"两态共用同一渐变（规格 §4：须与真图同尺寸、不引发布局位移）。
+ * data-cover="error" 时叠一层**静止**细网格，让"还没有图"与"图挂了"可辨——只给纹理不给文字：
+ * 10 张卡同时弹"图片加载失败"既吵又对访问者没有行动价值。
+ * 刻意不套 .fx-grid：它带 32s 平移动画，卡在卡内长期缓动会很吵。 */
+.fx-cover-missing {
+    background-image: var(--fx-cover-missing);
+}
+.fx-cover-missing[data-cover='error'] {
+    background-image:
+        linear-gradient(to right, var(--fx-grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--fx-grid-line) 1px, transparent 1px),
+        var(--fx-cover-missing);
+    background-size: 48px 48px, 48px 48px, cover;
 }
 
 /* 渐变文字：背景裁剪，不支持 clip 的浏览器仍是实色字（color 兜底在前）。

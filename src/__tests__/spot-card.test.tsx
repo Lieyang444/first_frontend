@@ -33,6 +33,9 @@ describe('断点与尺寸的单一来源（规格 §4）', () => {
   it('卡片类名含固定宽 + shrink-0 + snap-start（横滑不压缩、吸附对齐）', () => {
     expect(RANKING_ITEM_CLASS).toMatch('shrink-0')
     expect(RANKING_ITEM_CLASS).toMatch('snap-start')
+    // 定宽只在移动档成立：进 md 栅格必须交回宽度。缺 md:w-auto 时 240px 的卡顶开五列
+    // 201.6px 的轨道，实测相邻卡重叠 22.4px（封面是渐变占位时看不出来）。
+    expect(RANKING_ITEM_CLASS).toMatch('md:w-auto')
   })
 
   it('卡片直出带该卡片类名，封面 sizes 取 COVER_SIZES 常量', () => {
