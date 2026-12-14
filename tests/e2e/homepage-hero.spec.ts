@@ -55,6 +55,19 @@ async function gotoHome(page: Page): Promise<Locator> {
   return section
 }
 
+/**
+ * 触达区域下限（规格 homepage-hero「视口 375px 回落单列」那条：≥44×44px）。
+ *
+ * 容差是实测校准出来的，不是为了把用例弄绿：主 CTA 的 CSS 恰好声明 min-h-11（正好 44px），
+ * 而浏览器量到的几何值会在 44 上下抖 ±3.05e-5 px —— 同一份产物冷加载 6 次，
+ * getBoundingClientRect().height 出现过 44.000030517578125，另一次跑量到的是 43.999969482421875。
+ * 「正好卡线的元素」配「零容差的 >= 断言」就是抛硬币，这条用例实测正是这样先红的。
+ * 0.5 不是随手取：真实退化（内边距被删、行高变小）是几个 px 量级，噪声是 1e-5 量级，
+ * 两者差五个数量级，这个容差盖不住任何真问题。
+ */
+const TAP_MIN = 44
+const SUBPIXEL_EPS = 0.5
+
 test.describe('首页 Hero（桌面视口）', () => {
   test('Scenario: 首屏 HTML 完整 —— 标题/副标题/主 CTA 均可见且 h1 唯一、无 CJK 文案', async ({ page }) => {
     const h = await gotoHome(page)
@@ -291,15 +304,35 @@ test.describe('首页 Hero（移动 390x844 · 响应式）', () => {
     await expectNoHorizontalOverflow(page)
   })
 
-  test('移动端 CTA 触达区域 —— 主 CTA 高 ≥44px 且通栏；滚动提示（lg 起）不显示', async ({ page }) => {
+  test('移动端 CTA 触达区域 —— 主 CTA 高 ≥44px；滚动提示（lg 起）不显示', async ({ page }) => {
     const h = await gotoHome(page)
     const cta = h.getByRole('link', { name: PRIMARY_CTA, exact: true })
 
     const box = await cta.boundingBox()
-    expect(box && box.height).toBeGreaterThanOrEqual(44)
+    expect(box && box.height).toBeGreaterThanOrEqual(TAP_MIN - SUBPIXEL_EPS)
+
+    // 卡线值必须由"声明"再兜一层：只量渲染高度时，哪天 min-h-11 被删掉、靠内边距凑出 44px
+    // 也会悄悄放过；把 min-height 本身钉住，退化的原因就无处藏。
+    const minH = await cta.evaluate((el) => parseFloat(getComputedStyle(el).minHeight))
+    expect(minH).toBeGreaterThanOrEqual(TAP_MIN - SUBPIXEL_EPS)
 
     // 滚动提示是 lg:flex，移动端不该占位（也不该出现在可交互元素里）。
     await expect(page.locator('text=SCROLL')).not.toBeVisible()
+  })
+
+  // 规格 openspec/homepage/homepage-hero.md:27 要求 375px 单列时「CTA 通栏」。实测（next start 产物）
+  // 未成立：主 CTA 自己是 w-full，但它外面那层 div.fx-enter 是 flex item 且没被 stretch，
+  // 宽度收成内容宽 153px，于是 w-full 只能相对 153px 取 100% —— 375 与 390 两档实测同为 153px，
+  // 而 section 全宽是 375 / 390。这是产品缺陷，不是判据写错：修它要动 Hero 版式，
+  // 按「单一在途变更」纪律得单开 change 单元，所以这里如实挂 skip 留下可跑body，
+  // 而不是悄悄删掉这条判据，也不是把它改写成会通过的样子。修好后删掉 skip 即可复跑。
+  test.skip('375px 单列 —— 主 CTA 通栏（规格要求，实测 153px 未成立）', async ({ page }) => {
+    const h = await gotoHome(page)
+    const box = await h.getByRole('link', { name: PRIMARY_CTA, exact: true }).boundingBox()
+    const sectionBox = await h.boundingBox()
+    expect(box && sectionBox).toBeTruthy()
+    // 通栏的粗判据：与 Hero 区块同宽量级（左右内容留白合计按 20% 视口宽预算），实测只有 41%。
+    expect(box!.width).toBeGreaterThanOrEqual(sectionBox!.width * 0.8)
   })
 
   test('顶栏移动端导航 —— 桌面导航隐藏，汉堡开合抽屉并可 Escape 关闭', async ({ page }) => {
