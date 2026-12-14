@@ -5,9 +5,17 @@ import { z } from 'zod'
 import { SPOT_DETAIL_PREFIX } from '@/lib/routes'
 
 /** 契约 properties 的镜像清单（含 RankedFields 的 rank/source）。 */
-export const TOP_SPOT_FIELDS = ['rank', 'source', 'spot_id', 'title', 'cover_url', 'views_7d'] as const
+export const TOP_SPOT_FIELDS = [
+  'rank',
+  'source',
+  'spot_id',
+  'title',
+  'title_en',
+  'cover_url',
+  'views_7d',
+] as const
 
-/** 契约 required 并集；cover_url 在契约里非 required 且 nullable，故不在此列。 */
+/** 契约 required 并集；cover_url 与 title_en 在契约里非 required 且 nullable，故不在此列。 */
 export const TOP_SPOT_REQUIRED = ['rank', 'source', 'spot_id', 'title', 'views_7d'] as const
 
 export const topSpotSchema = z.object({
@@ -15,6 +23,10 @@ export const topSpotSchema = z.object({
   source: z.enum(['auto', 'editorial']),
   spot_id: z.string().min(1),
   title: z.string().min(1),
+  // 英文展示名（unify-spot-display-name-en）：契约里非 required 且 nullable，后端未交付即整体缺席。
+  // 它 MUST NOT 进 required，也 MUST NOT 加 min(1)——一旦让空串/纯空白判非法，存量条目会被 safeParse
+  // 整批丢弃，表现是卡片凭空减少（比降级骨架更难查）；空串一律放进来，由 normalize 归一为缺席后回退。
+  title_en: z.string().nullish(),
   cover_url: z.string().nullish(),
   views_7d: z.number().int().nonnegative(),
 })
@@ -27,6 +39,20 @@ export const TOP_SPOT_LIMIT = 10
 export interface NormalizedTopSpots {
   items: TopSpot[]
   dropped: number
+}
+
+/** 可选展示名的归一：null / 空串 / 纯空白一律成缺席，非空去首尾空白。 */
+function trimOptionalName(value: unknown): string | undefined {
+  return typeof value === 'string' && value.trim() ? value.trim() : undefined
+}
+
+/**
+ * 榜单地名（卡面标题与封面 alt）的唯一口径：上游给了 title_en 就用英文名，否则回退上游原名。
+ * 这里 MUST NOT 出现任何前端自造的译名或中英文映射表——仓库没有权威英文地名来源，写死即造数据；
+ * 语言切换的唯一依据是上游字段。回退判定只在本函数发生（normalize 阶段已把空白归一为缺席）。
+ */
+export function spotDisplayName(item: TopSpot): string {
+  return trimOptionalName(item.title_en) ?? item.title
 }
 
 /**
@@ -52,7 +78,9 @@ export function normalizeTopSpots(raw: unknown): NormalizedTopSpots {
       continue
     }
     seen.add(parsed.data.spot_id)
-    if (items.length < TOP_SPOT_LIMIT) items.push(parsed.data)
+    // title_en 的 null/空串/纯空白在入库时即归一为缺席，展示层因此不必各自判空（口径单点化）。
+    const item: TopSpot = { ...parsed.data, title_en: trimOptionalName(parsed.data.title_en) }
+    if (items.length < TOP_SPOT_LIMIT) items.push(item)
   }
   if (dropped > 0) console.warn(`[top-spots] dropped: 丢弃 ${dropped} 条非法/重复项，保留 ${items.length} 条`)
   if (raw.length === 0) console.warn('[top-spots] empty: 后端无榜单数据，区块不渲染')

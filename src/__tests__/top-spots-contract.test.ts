@@ -60,7 +60,7 @@ const sorted = (a: readonly string[]) => [...a].sort()
 describe('TopSpot 前端 DTO 与后端契约镜像（D-3 过渡）', () => {
   it('契约自身可被解析出预期字段（解析器自检，防正则退化）', () => {
     expect(sorted(contractFields)).toEqual(
-      sorted(['rank', 'source', 'spot_id', 'title', 'cover_url', 'views_7d']),
+      sorted(['rank', 'source', 'spot_id', 'title', 'title_en', 'cover_url', 'views_7d']),
     )
     expect(sorted(contractRequired)).toEqual(sorted(['rank', 'source', 'spot_id', 'title', 'views_7d']))
   })
@@ -69,9 +69,11 @@ describe('TopSpot 前端 DTO 与后端契约镜像（D-3 过渡）', () => {
     expect(sorted(TOP_SPOT_FIELDS)).toEqual(sorted(contractFields))
   })
 
-  it('TOP_SPOT_REQUIRED 与契约 required 并集逐项一致（cover_url 非必填）', () => {
+  it('TOP_SPOT_REQUIRED 与契约 required 并集逐项一致（cover_url 与 title_en 非必填）', () => {
     expect(sorted(TOP_SPOT_REQUIRED)).toEqual(sorted(contractRequired))
     expect(TOP_SPOT_REQUIRED).not.toContain('cover_url')
+    // title_en 被误设必填会让后端未交付该字段时存量条目整批判非法（卡片凭空减少），故单独钉住
+    expect(TOP_SPOT_REQUIRED).not.toContain('title_en')
   })
 
   it('反向自检：改错一个字段名时比对必须失败（证明本测试非空断言）', () => {

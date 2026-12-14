@@ -2,7 +2,7 @@
 // 沿用 ai-scene-cards 的先例：单一焦点目标、读屏不产生嵌套链接（design D-4 同源）。
 import Link from 'next/link'
 import { Card } from '@/components/ui/card'
-import { RANKING_ITEM_CLASS, spotDetailHref, type TopSpot } from '@/content/top-spots'
+import { RANKING_ITEM_CLASS, spotDetailHref, spotDisplayName, type TopSpot } from '@/content/top-spots'
 import { RankBadge } from '@/components/home/rank-badge'
 import { RecommendedBadge } from '@/components/home/recommended-badge'
 import { SpotCover } from '@/components/home/spot-cover'
@@ -19,6 +19,8 @@ interface SpotCardProps {
 
 export function SpotCard({ item, position }: SpotCardProps) {
   const rank = position ?? item.rank
+  // 地名唯一口径：卡面标题与封面 alt 同读一个解析结果，避免"标题英文、alt 中文"的读屏漂移。
+  const name = spotDisplayName(item)
   return (
     <li className={RANKING_ITEM_CLASS}>
       {/* 首页改版单元：hover 抬升 + 渐变描边（fx-* 见 globals.css），故移除单属性的 transition-colors */}
@@ -28,7 +30,7 @@ export function SpotCard({ item, position }: SpotCardProps) {
           className="flex h-full flex-col outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
         >
           {item.cover_url ? (
-            <SpotCover src={item.cover_url} alt={item.title} />
+            <SpotCover src={item.cover_url} alt={name} />
           ) : (
             <div data-cover="placeholder" className={PLACEHOLDER_CLASS} />
           )}
@@ -37,7 +39,7 @@ export function SpotCard({ item, position }: SpotCardProps) {
               <RankBadge rank={rank} />
               {item.source === 'editorial' ? <RecommendedBadge /> : null}
             </span>
-            <span className="line-clamp-2 font-medium text-foreground">{item.title}</span>
+            <span className="line-clamp-2 font-medium text-foreground">{name}</span>
             <ViewsLabel value={item.views_7d} />
           </span>
         </Link>

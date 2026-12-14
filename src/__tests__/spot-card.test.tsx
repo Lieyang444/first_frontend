@@ -10,9 +10,8 @@ vi.mock('next/image', () => ({
 }))
 
 const { SpotCard } = await import('@/components/home/spot-card')
-const { RANKING_LIST_CLASS, RANKING_ITEM_CLASS, COVER_SIZES, spotDetailHref } = await import(
-  '@/content/top-spots'
-)
+const { RANKING_LIST_CLASS, RANKING_ITEM_CLASS, COVER_SIZES, spotDetailHref, spotDisplayName } =
+  await import('@/content/top-spots')
 
 const base = {
   rank: 1,
@@ -63,5 +62,36 @@ describe('封面三态（规格 §4）', () => {
     expect(doc.querySelector('img')).toBeNull()
     expect(doc.querySelector('[data-cover="placeholder"]')).toBeTruthy()
     expect(doc.querySelector('[data-cover="placeholder"]')?.className).toMatch('aspect-[4/3]')
+  })
+})
+
+// unify-spot-display-name-en：卡面地名与封面 alt 必须同源于 spotDisplayName，
+// 否则出现"标题英文、alt 中文"这类读屏与视觉不一致的漂移。
+describe('地名展示名同源（unify-spot-display-name-en）', () => {
+  const renderDoc = (over: Record<string, unknown>) => {
+    const item = { ...base, ...over }
+    return new DOMParser().parseFromString(renderToStaticMarkup(<SpotCard item={item} />), 'text/html')
+  }
+
+  it('title_en 非空 → 可见标题与 alt 同为该英文名', () => {
+    const doc = renderDoc({ title_en: 'the Bund' })
+    expect(doc.querySelector('.line-clamp-2')?.textContent).toBe('the Bund')
+    expect(doc.querySelector('img')?.getAttribute('alt')).toBe('the Bund')
+  })
+
+  it('title_en 缺席或纯空白 → 两处同回退 title，卡面不缺字', () => {
+    for (const value of [undefined, '   ']) {
+      const doc = renderDoc({ title_en: value })
+      expect(doc.querySelector('.line-clamp-2')?.textContent).toBe('外滩')
+      expect(doc.querySelector('img')?.getAttribute('alt')).toBe('外滩')
+    }
+  })
+
+  it('两处文本等于 spotDisplayName 的返回值（单一来源钉子）', () => {
+    const item = { ...base, title_en: 'the Bund' }
+    const doc = renderDoc({ title_en: 'the Bund' })
+    const expected = spotDisplayName(item)
+    expect(doc.querySelector('.line-clamp-2')?.textContent).toBe(expected)
+    expect(doc.querySelector('img')?.getAttribute('alt')).toBe(expected)
   })
 })
